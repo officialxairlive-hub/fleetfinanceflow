@@ -20,12 +20,15 @@ import {
   CreditCard,
   Layers,
   Sparkles,
-  ExternalLink
+  ExternalLink,
+  Search,
+  X
 } from 'lucide-react';
 import styles from './dashboard.module.css';
 
 export default function DashboardPage() {
   const [filter, setFilter] = useState('all');
+  const [inlineQuery, setInlineQuery] = useState('');
   const [jobs, setJobs] = useState([]);
   const [technicians, setTechnicians] = useState([]);
   const [invoices, setInvoices] = useState([]);
@@ -128,9 +131,20 @@ export default function DashboardPage() {
   const TERMINAL = ['invoiced', 'paid', 'cancelled'];
   const openJobs = jobs.filter(j => !TERMINAL.includes(j.status));
 
-  const filteredJobs = filter === 'all'
+  const statusFiltered = filter === 'all'
     ? openJobs
     : openJobs.filter((j) => j.status === filter || (filter === 'in_progress' && (j.status === 'repairing' || j.status === 'diagnosing')));
+
+  const q = inlineQuery.trim().toLowerCase();
+  const filteredJobs = !q
+    ? statusFiltered
+    : statusFiltered.filter((j) =>
+        (j.id || '').toLowerCase().includes(q) ||
+        (j.unit || '').toLowerCase().includes(q) ||
+        (j.customer || '').toLowerCase().includes(q) ||
+        (j.tech || '').toLowerCase().includes(q) ||
+        (j.issue || '').toLowerCase().includes(q)
+      );
 
   // Live Metric Aggregations
   const activeJobsCount = openJobs.length;
@@ -173,64 +187,105 @@ export default function DashboardPage() {
       </div>
 
       {isLoading ? (
-        <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
-          Loading live shop data from Supabase...
+        <div aria-busy="true" aria-label="Loading overview">
+          <div className={styles.kpiGrid}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className={styles.kpiCard}>
+                <div className={styles.skeletonBox} style={{ width: '52%', height: '12px', marginBottom: '14px' }} />
+                <div className={styles.skeletonBox} style={{ width: '64%', height: '28px', marginBottom: '10px' }} />
+                <div className={styles.skeletonBox} style={{ width: '44%', height: '12px' }} />
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.quickStrip}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className={styles.quickLink}>
+                <div className={styles.skeletonBox} style={{ width: '75%', height: '14px' }} />
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.mainGrid}>
+            <div className={styles.jobBoardContainer}>
+              <div className={styles.skeletonBox} style={{ width: '180px', height: '20px', marginBottom: '18px' }} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className={styles.jobCard}>
+                    <div className={styles.skeletonBox} style={{ width: '24%', height: '12px' }} />
+                    <div className={styles.skeletonBox} style={{ width: '58%', height: '18px' }} />
+                    <div className={styles.skeletonBox} style={{ width: '80%', height: '13px' }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className={styles.rightFeedCol}>
+              <div className={styles.feedCard}>
+                <div className={styles.skeletonBox} style={{ width: '60%', height: '16px', marginBottom: '14px' }} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className={styles.skeletonBox} style={{ width: '100%', height: '48px' }} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       ) : (
         <>
-          {/* 1. KPI Metric Cards */}
+          {/* 1. Interactive KPI Metric Strip */}
           <div className={styles.kpiGrid}>
-            <div className={styles.kpiCard}>
+            <Link href="/dashboard/jobs" className={styles.kpiCard}>
               <div className={styles.kpiHeader}>
                 <span className={styles.kpiLabel}>Active Repair Jobs</span>
                 <div className={styles.kpiIconWrapper}>
-                  <Wrench size={18} />
+                  <Wrench size={16} />
                 </div>
               </div>
               <div className={styles.kpiValue}>{activeJobsCount} <span className={styles.kpiUnit}>Jobs</span></div>
               <div className={styles.kpiMeta}>
-                <span className={styles.greenText}>{activeJobsCount > 0 ? 'Active' : 'Idle'}</span> in Shop Bays & Roadside
+                <span className={styles.greenText}>{activeJobsCount > 0 ? 'Active' : 'Idle'}</span> in Bays &amp; Roadside ↗
               </div>
-            </div>
+            </Link>
 
-            <div className={styles.kpiCard}>
+            <Link href="/dashboard/labour" className={styles.kpiCard}>
               <div className={styles.kpiHeader}>
                 <span className={styles.kpiLabel}>Clocked Tech Hours</span>
                 <div className={styles.kpiIconWrapper}>
-                  <Clock size={18} />
+                  <Clock size={16} />
                 </div>
               </div>
               <div className={styles.kpiValue}>{totalClocked.toFixed(1)} <span className={styles.kpiUnit}>hrs today</span></div>
               <div className={styles.kpiMeta}>
-                <span className={styles.greenText}>{activeTechsCount}</span> Techs Active on Floor
+                <span className={styles.greenText}>{activeTechsCount}</span> Techs Active on Floor ↗
               </div>
-            </div>
+            </Link>
 
-            <div className={styles.kpiCard}>
+            <Link href="/dashboard/invoices" className={styles.kpiCard}>
               <div className={styles.kpiHeader}>
                 <span className={styles.kpiLabel}>Invoiced Revenue</span>
                 <div className={styles.kpiIconWrapper}>
-                  <DollarSign size={18} />
+                  <DollarSign size={16} />
                 </div>
               </div>
               <div className={styles.kpiValue}>${Math.floor(totalInvoiced).toLocaleString()} <span className={styles.kpiUnit}>CAD</span></div>
               <div className={styles.kpiMeta}>
-                <span className={styles.greenText}>Real</span> from {invoices.length} invoices
+                <span className={styles.greenText}>{invoices.length}</span> total invoices ↗
               </div>
-            </div>
+            </Link>
 
-            <div className={styles.kpiCard}>
+            <Link href="/dashboard/reports" className={styles.kpiCard}>
               <div className={styles.kpiHeader}>
                 <span className={styles.kpiLabel}>Avg Gross Margin</span>
                 <div className={styles.kpiIconWrapper}>
-                  <TrendingUp size={18} />
+                  <TrendingUp size={16} />
                 </div>
               </div>
               <div className={styles.kpiValue}>{avgMargin != null ? `${Math.round(avgMargin)}%` : '--'}</div>
               <div className={styles.kpiMeta}>
-                <span className={styles.greenText}>{avgMargin != null ? 'Target: >60%' : 'No priced jobs yet'}</span>
+                <span className={styles.greenText}>{avgMargin != null ? 'Target: >60%' : 'No priced jobs yet'}</span> ↗
               </div>
-            </div>
+            </Link>
           </div>
 
           {/* 2. Compact Workspace Quick-Links Strip */}
@@ -263,9 +318,32 @@ export default function DashboardPage() {
             <div className={styles.jobBoardContainer}>
               <div className={styles.boardHeader}>
                 <h2 className={styles.sectionTitle}>Active Repair Orders</h2>
-                
-                {/* Filter Tabs */}
-                <div className={styles.filterTabs}>
+
+                <div className={styles.boardTools}>
+                  <div className={styles.inlineSearchWrap}>
+                    <Search size={14} className={styles.inlineSearchIcon} />
+                    <input
+                      type="text"
+                      value={inlineQuery}
+                      onChange={(e) => setInlineQuery(e.target.value)}
+                      placeholder="Filter unit, RO #, customer..."
+                      className={styles.inlineSearchInput}
+                      aria-label="Filter active repair orders"
+                    />
+                    {inlineQuery && (
+                      <button
+                        type="button"
+                        className={styles.inlineClearBtn}
+                        onClick={() => setInlineQuery('')}
+                        aria-label="Clear filter"
+                      >
+                        <X size={13} />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Filter Tabs */}
+                  <div className={styles.filterTabs}>
                   <button
                     onClick={() => setFilter('all')}
                     className={`${styles.filterBtn} ${filter === 'all' ? styles.filterBtnActive : ''}`}
@@ -290,6 +368,7 @@ export default function DashboardPage() {
                   >
                     Ready to Invoice ({jobs.filter(j => j.status === 'ready_invoice' || j.status === 'ready_to_invoice').length})
                   </button>
+                  </div>
                 </div>
               </div>
 
@@ -383,7 +462,7 @@ export default function DashboardPage() {
                     </div>
                   ) : (
                     technicians.map((t, idx) => (
-                      <div key={idx} className={styles.techItem}>
+                      <Link key={idx} href="/dashboard/labour" className={styles.techItem}>
                         <div className={styles.techAvatar}>{t.avatar}</div>
                         <div className={styles.techInfo}>
                           <div className={styles.techNameRow}>
@@ -395,7 +474,7 @@ export default function DashboardPage() {
                           <div className={styles.techJob}>{t.activeJob}</div>
                           <div className={styles.techTimer}>Clocked: <strong>{t.timer}</strong></div>
                         </div>
-                      </div>
+                      </Link>
                     ))
                   )}
                 </div>

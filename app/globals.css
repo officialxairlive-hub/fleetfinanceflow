@@ -1,32 +1,33 @@
 /* ============================================
    FLEET FINANCE FLOW — Design System
-   Modern Outfit Headings + Plus Jakarta Sans Body
+   Inter UI & Headings + JetBrains Mono Telemetry
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
 /* --- CSS Variables / Design Tokens --- */
 :root {
   /* Brand Colors */
-  --color-primary:       #2563FF;
-  --color-primary-hover: #1D4ED8;
-  --color-primary-light: rgba(37, 99, 255, 0.08);
-  --color-primary-glow:  rgba(37, 99, 255, 0.20);
+  --color-primary:       #1D4ED8;
+  --color-primary-hover: #1E40AF;
+  --color-primary-light: rgba(29, 78, 216, 0.08);
+  --color-primary-glow:  rgba(29, 78, 216, 0.18);
 
-  /* Neutrals */
+  /* High-Contrast Neutrals */
   --color-bg:             #FFFFFF;
-  --color-surface:        #F8FAFC;
-  --color-surface-hover:  #F1F5F9;
-  --color-border:         #E2E8F0;
-  --color-border-strong:  #CBD5E1;
+  --color-surface:        #F4F5F7;
+  --color-surface-hover:  #E9ECEF;
+  --color-border:         #E4E4E7;
+  --color-border-strong:  #D4D4D8;
   --color-white:          #FFFFFF;
-  --color-text:           #0F172A;
-  --color-text-secondary: #475569;
-  --color-text-muted:     #94A3B8;
+  --color-text:           #09090B;
+  --color-text-secondary: #3F3F46;
+  --color-text-muted:     #71717A;
 
-  /* Typography — Outfit Headings & Plus Jakarta Sans Body */
-  --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-body:    'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Typography — Inter & JetBrains Mono */
+  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body:    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Type Scale */
   --text-xs:   0.6875rem;   /* 11px */
@@ -122,7 +123,7 @@ html {
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
   font-size: var(--text-base);
   line-height: var(--leading-relaxed);
   color: var(--color-text);
@@ -152,7 +153,7 @@ ul, ol { list-style: none; }
 
 /* --- Heading Defaults --- */
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-heading);
   font-weight: 700;
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
@@ -167,7 +168,7 @@ h5 { font-size: var(--text-lg);  font-weight: 600; letter-spacing: var(--trackin
 h6 { font-size: var(--text-base);font-weight: 600; letter-spacing: 0; }
 
 p {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
   font-size: var(--text-base);
   color: var(--color-text-secondary);
   line-height: var(--leading-relaxed);

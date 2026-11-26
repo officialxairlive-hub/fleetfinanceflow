@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import Logo from '../components/Logo';
@@ -72,6 +72,22 @@ export default function DashboardLayout({ children }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const searchInputRef = useRef(null);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setSearchModalOpen(true);
+      } else if (e.key === 'Escape') {
+        setSearchModalOpen(false);
+        setNotifOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   
   // Dynamic Search State from Supabase
   const [dbJobs, setDbJobs] = useState([]);
@@ -363,8 +379,9 @@ export default function DashboardLayout({ children }) {
 
             {/* Global Search Bar */}
             <div className={styles.searchBar}>
-              <Search size={18} className={styles.searchIcon} />
+              <Search size={16} className={styles.searchIcon} />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => {
@@ -372,9 +389,10 @@ export default function DashboardLayout({ children }) {
                   setSearchModalOpen(true);
                 }}
                 onFocus={() => setSearchModalOpen(true)}
-                placeholder="Search repair orders, VINs, units, fleet accounts, or techs..."
+                placeholder="Search repair orders, VINs, units, customers..."
                 className={styles.searchInput}
               />
+              <kbd className={styles.searchKbd}>⌘K</kbd>
               
               {searchModalOpen && searchQuery && (
                 <>
