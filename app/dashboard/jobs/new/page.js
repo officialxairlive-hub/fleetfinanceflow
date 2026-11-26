@@ -697,7 +697,7 @@ export default function CreateWorkOrderPage() {
     } catch { /* clipboard unavailable */ }
   };
 
-  const rate = selectedCustObj?.labour_rate || selectedCustObj?.custom_labour_rate;
+  const rate = selectedCustObj?.labour_rate;
   const tax = selectedCustObj?.tax_setting;
 
   return (

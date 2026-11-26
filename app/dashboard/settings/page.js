@@ -96,6 +96,19 @@ export default function SettingsPage() {
 
   const [stripeConnecting, setStripeConnecting] = useState(false);
   const [stripeConnected, setStripeConnected] = useState(true); // Connected with test keys
+  const [qbConnected, setQbConnected] = useState(true);
+  const [editingTech, setEditingTech] = useState(null);
+  const [savingTech, setSavingTech] = useState(false);
+  const [notifPrefs, setNotifPrefs] = useState({
+    email: true,
+    sms: true,
+    push: false,
+    newJob: true,
+    estimateApproved: true,
+    jobCompleted: true,
+    invoicePastDue: true,
+    paymentReceived: true
+  });
   const [showConnectModal, setShowConnectModal] = useState(false);
   const [bankForm, setBankForm] = useState({
     bankName: 'TD Canada Trust',
@@ -119,6 +132,10 @@ export default function SettingsPage() {
           if (parsed.ownerName) setOwnerName(parsed.ownerName);
         } catch (_) {}
       }
+      try {
+        const savedNotif = localStorage.getItem('shop_notif_prefs');
+        if (savedNotif) setNotifPrefs(prev => ({ ...prev, ...JSON.parse(savedNotif) }));
+      } catch (_) {}
     }
 
     async function fetchShopData() {
@@ -1404,12 +1421,33 @@ export default function SettingsPage() {
                     <div className={styles.integrationLogo}>QB</div>
                     <div>
                       <h3>QuickBooks Online</h3>
-                      <p className={styles.integrationStatus}>Connected</p>
+                      <p className={styles.integrationStatus} style={{ color: qbConnected ? '#10B981' : 'var(--color-text-secondary)' }}>
+                        {qbConnected ? 'Connected' : 'Disconnected'}
+                      </p>
                     </div>
                   </div>
                   <p className={styles.integrationDesc}>Sync invoices, customers, and payments automatically to QuickBooks.</p>
-                  <p className={styles.syncTime}>Last sync: 10 mins ago</p>
-                  <button className="btn btn-outline" style={{ width: '100%', borderColor: '#ef4444', color: '#ef4444' }}>Disconnect</button>
+                  <p className={styles.syncTime}>{qbConnected ? 'Last sync: 10 mins ago' : 'Sync paused'}</p>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => {
+                      if (qbConnected) {
+                        if (window.confirm('Disconnect QuickBooks Online?')) {
+                          setQbConnected(false);
+                          setSavedToast(true);
+                          setTimeout(() => setSavedToast(false), 2500);
+                        }
+                      } else {
+                        setQbConnected(true);
+                        setSavedToast(true);
+                        setTimeout(() => setSavedToast(false), 2500);
+                      }
+                    }}
+                    style={qbConnected ? { width: '100%', borderColor: '#ef4444', color: '#ef4444' } : { width: '100%' }}
+                  >
+                    {qbConnected ? 'Disconnect' : 'Connect QuickBooks'}
+                  </button>
                 </div>
                 <div className={styles.integrationCard}>
                   <div className={styles.integrationHeader}>
@@ -1499,9 +1537,43 @@ export default function SettingsPage() {
                         <td>{tech.role}</td>
                         <td>{tech.email || 'N/A'}</td>
                         <td>
-                          <ToggleRight size={24} className={styles.toggleActive} />
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const nextActive = tech.status === 'inactive' ? 'active' : 'inactive';
+                              try {
+                                const { error } = await supabase
+                                  .from('technicians')
+                                  .update({ status: nextActive })
+                                  .eq('id', tech.id);
+                                if (!error) {
+                                  setTechs(prev => prev.map(t => (t.id === tech.id ? { ...t, status: nextActive } : t)));
+                                }
+                              } catch (_) {}
+                            }}
+                            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                            title={tech.status === 'inactive' ? 'Activate' : 'Deactivate'}
+                          >
+                            {tech.status === 'inactive'
+                              ? <ToggleLeft size={24} className={styles.toggleInactive} />
+                              : <ToggleRight size={24} className={styles.toggleActive} />}
+                          </button>
                         </td>
-                        <td><button className="btn btn-outline" style={{ padding: '4px 8px' }}>Edit</button></td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-outline"
+                            style={{ padding: '4px 8px' }}
+                            onClick={() => setEditingTech({
+                              id: tech.id,
+                              name: tech.full_name || tech.name || '',
+                              role: tech.role || 'Technician',
+                              email: tech.email || ''
+                            })}
+                          >
+                            Edit
+                          </button>
+                        </td>
                       </tr>
                     )) : (
                       <tr><td colSpan="5" style={{textAlign: 'center'}}>No mechanics found for your shop.</td></tr>
@@ -1522,17 +1594,17 @@ export default function SettingsPage() {
               <div className={styles.card}>
                 <h3>Global Methods</h3>
                 <div className={styles.toggleGroup}>
-                  <div className={styles.toggleItem}>
+                  <div className={styles.toggleItem} onClick={() => setNotifPrefs(p => ({ ...p, email: !p.email }))} style={{ cursor: 'pointer' }}>
                     <span>Email Notifications</span>
-                    <ToggleRight size={24} className={styles.toggleActive} />
+                    {notifPrefs.email ? <ToggleRight size={24} className={styles.toggleActive} /> : <ToggleLeft size={24} className={styles.toggleInactive} />}
                   </div>
-                  <div className={styles.toggleItem}>
+                  <div className={styles.toggleItem} onClick={() => setNotifPrefs(p => ({ ...p, sms: !p.sms }))} style={{ cursor: 'pointer' }}>
                     <span>SMS Notifications</span>
-                    <ToggleRight size={24} className={styles.toggleActive} />
+                    {notifPrefs.sms ? <ToggleRight size={24} className={styles.toggleActive} /> : <ToggleLeft size={24} className={styles.toggleInactive} />}
                   </div>
-                  <div className={styles.toggleItem}>
+                  <div className={styles.toggleItem} onClick={() => setNotifPrefs(p => ({ ...p, push: !p.push }))} style={{ cursor: 'pointer' }}>
                     <span>Push (Browser)</span>
-                    <ToggleLeft size={24} className={styles.toggleInactive} />
+                    {notifPrefs.push ? <ToggleRight size={24} className={styles.toggleActive} /> : <ToggleLeft size={24} className={styles.toggleInactive} />}
                   </div>
                 </div>
               </div>
@@ -1540,44 +1612,40 @@ export default function SettingsPage() {
               <div className={styles.card}>
                 <h3>Alert Types</h3>
                 <div className={styles.notificationList}>
-                  <div className={styles.notificationItem}>
-                    <div>
-                      <h4>New Job Assigned</h4>
-                      <p>When a new work order is created and assigned.</p>
+                  {[
+                    { key: 'newJob', title: 'New Job Assigned', desc: 'When a new work order is created and assigned.' },
+                    { key: 'estimateApproved', title: 'Estimate Approved', desc: 'When a customer approves an estimate.' },
+                    { key: 'jobCompleted', title: 'Job Completed', desc: 'When a technician marks a job as done.' },
+                    { key: 'invoicePastDue', title: 'Invoice Past Due', desc: 'When an invoice passes its due date.' },
+                    { key: 'paymentReceived', title: 'Payment Received', desc: 'When a payment is logged against an invoice.' }
+                  ].map(item => (
+                    <div
+                      key={item.key}
+                      className={styles.notificationItem}
+                      onClick={() => setNotifPrefs(p => ({ ...p, [item.key]: !p[item.key] }))}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <div>
+                        <h4>{item.title}</h4>
+                        <p>{item.desc}</p>
+                      </div>
+                      {notifPrefs[item.key]
+                        ? <ToggleRight size={24} className={styles.toggleActive} />
+                        : <ToggleLeft size={24} className={styles.toggleInactive} />}
                     </div>
-                    <ToggleRight size={24} className={styles.toggleActive} />
-                  </div>
-                  <div className={styles.notificationItem}>
-                    <div>
-                      <h4>Estimate Approved</h4>
-                      <p>When a customer approves an estimate.</p>
-                    </div>
-                    <ToggleRight size={24} className={styles.toggleActive} />
-                  </div>
-                  <div className={styles.notificationItem}>
-                    <div>
-                      <h4>Job Completed</h4>
-                      <p>When a technician marks a job as done.</p>
-                    </div>
-                    <ToggleRight size={24} className={styles.toggleActive} />
-                  </div>
-                  <div className={styles.notificationItem}>
-                    <div>
-                      <h4>Invoice Past Due</h4>
-                      <p>When an invoice passes its due date.</p>
-                    </div>
-                    <ToggleRight size={24} className={styles.toggleActive} />
-                  </div>
-                  <div className={styles.notificationItem}>
-                    <div>
-                      <h4>Payment Received</h4>
-                      <p>When a payment is logged against an invoice.</p>
-                    </div>
-                    <ToggleRight size={24} className={styles.toggleActive} />
-                  </div>
+                  ))}
                 </div>
                 <div className={styles.cardFooter}>
-                  <button className="btn btn-primary" onClick={handleSave}>Save Preferences</button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => {
+                      try { localStorage.setItem('shop_notif_prefs', JSON.stringify(notifPrefs)); } catch (_) {}
+                      handleSave();
+                    }}
+                  >
+                    Save Preferences
+                  </button>
                 </div>
               </div>
             </div>
@@ -1711,6 +1779,89 @@ export default function SettingsPage() {
                 >
                   {savingBank ? 'Activating Direct Deposits...' : '✓ Save & Activate Direct Deposits'}
                 </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Mechanic Modal */}
+      {editingTech && (
+        <div style={{
+          position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.75)', backdropFilter: 'blur(4px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px'
+        }}>
+          <div style={{
+            backgroundColor: 'var(--color-surface)', borderRadius: '12px', border: '1px solid var(--color-border)',
+            maxWidth: '420px', width: '100%', padding: '24px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h3 style={{ margin: 0, fontSize: '18px' }}>Edit Team Member</h3>
+              <button
+                type="button"
+                onClick={() => setEditingTech(null)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)', fontSize: '18px' }}
+              >
+                ✕
+              </button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setSavingTech(true);
+                try {
+                  const updates = {
+                    name: editingTech.name.trim(),
+                    full_name: editingTech.name.trim(),
+                    role: editingTech.role.trim(),
+                    email: editingTech.email.trim()
+                  };
+                  const { error } = await supabase
+                    .from('technicians')
+                    .update(updates)
+                    .eq('id', editingTech.id);
+                  if (error) throw error;
+                  setTechs(prev => prev.map(t => (t.id === editingTech.id ? { ...t, ...updates } : t)));
+                  setEditingTech(null);
+                } catch (err) {
+                  alert(`Error updating team member: ${err.message}`);
+                } finally {
+                  setSavingTech(false);
+                }
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+            >
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingTech.name}
+                  onChange={(e) => setEditingTech({ ...editingTech, name: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)' }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Role</label>
+                <input
+                  type="text"
+                  value={editingTech.role}
+                  onChange={(e) => setEditingTech({ ...editingTech, role: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)' }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Email</label>
+                <input
+                  type="email"
+                  value={editingTech.email}
+                  onChange={(e) => setEditingTech({ ...editingTech, email: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' }}>
+                <button type="button" className="btn btn-outline" onClick={() => setEditingTech(null)}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={savingTech}>{savingTech ? 'Saving...' : 'Save Changes'}</button>
               </div>
             </form>
           </div>

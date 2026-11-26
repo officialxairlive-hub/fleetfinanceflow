@@ -11,6 +11,7 @@ export default function PortalLayout({ children }) {
   
   // In demo, hardcoded to CUST-001 (Interstate Haulers LLC)
   const customerName = "Interstate Haulers LLC";
+  const [notifOpen, setNotifOpen] = useState(false);
   
   return (
     <div className={styles.portalShell}>
@@ -50,9 +51,31 @@ export default function PortalLayout({ children }) {
         </div>
         
         <div className={styles.headerRight}>
-          <button style={{ background: 'none', border: 'none', color: 'var(--color-text-secondary)', cursor: 'pointer' }}>
-            <Bell size={20} />
-          </button>
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              onClick={() => setNotifOpen(p => !p)}
+              title="Notifications"
+              style={{ background: 'none', border: 'none', color: 'var(--color-text-secondary)', cursor: 'pointer' }}
+            >
+              <Bell size={20} />
+            </button>
+            {notifOpen && (
+              <>
+                <div onClick={() => setNotifOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 998 }} />
+                <div style={{
+                  position: 'absolute', right: 0, top: 'calc(100% + 8px)', width: '260px',
+                  backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)',
+                  borderRadius: '10px', boxShadow: '0 10px 25px rgba(0,0,0,0.15)', padding: '14px', zIndex: 999
+                }}>
+                  <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Notifications</div>
+                  <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', margin: 0 }}>
+                    Check the Invoices tab for any open balances or Repair Orders for live job status.
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
           
           <div className={styles.userMenu}>
             <div className={styles.avatar}>IH</div>

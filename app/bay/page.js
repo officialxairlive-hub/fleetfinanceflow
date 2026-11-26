@@ -1437,7 +1437,17 @@ export default function TechBayPage() {
                   <select
                     required
                     value={estimateForm.customerId}
-                    onChange={(e) => setEstimateForm({ ...estimateForm, customerId: e.target.value, unitId: '' })}
+                    onChange={(e) => {
+                      const custId = e.target.value;
+                      const selectedCust = customers.find(c => c.id === custId);
+                      const custRate = parseFloat(selectedCust?.labour_rate);
+                      setEstimateForm(prev => ({
+                        ...prev,
+                        customerId: custId,
+                        unitId: '',
+                        labourRate: custRate > 0 ? custRate.toFixed(2) : (defaultShopRate || '145.00')
+                      }));
+                    }}
                     style={{ width: '100%', padding: '10px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)' }}
                   >
                     <option value="">Select Fleet Customer...</option>

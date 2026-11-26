@@ -56,6 +56,7 @@ export default function DashboardLayout({ children }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   
   // Dynamic Search State from Supabase
   const [dbJobs, setDbJobs] = useState([]);
@@ -412,10 +413,78 @@ export default function DashboardLayout({ children }) {
           </div>
 
           <div className={styles.topHeaderRight}>
-            <button className={styles.iconBtn} title="Notifications">
-              <Bell size={18} />
-              <span className={styles.notifDot} />
-            </button>
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                title="Notifications"
+                onClick={() => setNotifOpen(prev => !prev)}
+              >
+                <Bell size={18} />
+                {dbJobs.length > 0 && <span className={styles.notifDot} />}
+              </button>
+
+              {notifOpen && (
+                <>
+                  <div
+                    onClick={() => setNotifOpen(false)}
+                    style={{ position: 'fixed', inset: 0, zIndex: 998 }}
+                  />
+                  <div
+                    style={{
+                      position: 'absolute',
+                      right: 0,
+                      top: 'calc(100% + 8px)',
+                      width: '320px',
+                      backgroundColor: 'var(--color-surface)',
+                      border: '1px solid var(--color-border)',
+                      borderRadius: '10px',
+                      boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
+                      zIndex: 999,
+                      overflow: 'hidden'
+                    }}
+                  >
+                    <div style={{ padding: '12px 14px', borderBottom: '1px solid var(--color-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <strong style={{ fontSize: '13px' }}>Recent Work Orders</strong>
+                      <Link href="/dashboard/jobs" onClick={() => setNotifOpen(false)} style={{ fontSize: '12px', color: 'var(--color-primary)', textDecoration: 'none' }}>
+                        View All
+                      </Link>
+                    </div>
+                    <div style={{ maxHeight: '280px', overflowY: 'auto' }}>
+                      {dbJobs.slice(0, 6).map(j => (
+                        <Link
+                          key={j.id}
+                          href={`/dashboard/jobs/${j.id}`}
+                          onClick={() => setNotifOpen(false)}
+                          style={{
+                            display: 'block',
+                            padding: '10px 14px',
+                            borderBottom: '1px solid var(--color-border)',
+                            textDecoration: 'none',
+                            color: 'var(--color-text)'
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12.5px', fontWeight: 600 }}>
+                            <span>#{j.id}</span>
+                            <span style={{ textTransform: 'capitalize', color: 'var(--color-text-secondary)', fontWeight: 500 }}>
+                              {(j.status || 'new').replace(/_/g, ' ')}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {j.customer_name || 'Customer'} • {j.unit_display || 'Unit'}
+                          </div>
+                        </Link>
+                      ))}
+                      {dbJobs.length === 0 && (
+                        <div style={{ padding: '20px', textAlign: 'center', fontSize: '12.5px', color: 'var(--color-text-secondary)' }}>
+                          No recent work orders.
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
 
             <Link href="/dashboard/jobs/new" className="btn btn-primary">
               <Plus size={18} />

@@ -16,8 +16,10 @@ function PortalContent() {
   const customerId = 'CUST-001';
 
   const [activeOrders, setActiveOrders] = useState([]);
+  const [allOrders, setAllOrders] = useState([]);
   const [unpaidInvoices, setUnpaidInvoices] = useState([]);
   const [fleetUnits, setFleetUnits] = useState([]);
+  const [historyUnit, setHistoryUnit] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -36,12 +38,13 @@ function PortalContent() {
         if (unitRes.error) throw unitRes.error;
 
         // Map Work Orders
-        const activeWO = (woRes.data || []).filter(wo => !['completed', 'invoiced', 'paid'].includes(wo.status));
-        setActiveOrders(activeWO.map(wo => ({
+        const mappedWos = (woRes.data || []).map(wo => ({
           ...wo,
           unitDisplay: wo.unit_display,
           estimatedCost: wo.estimated_cost
-        })));
+        }));
+        setAllOrders(mappedWos);
+        setActiveOrders(mappedWos.filter(wo => !['completed', 'invoiced', 'paid'].includes(wo.status)));
 
         // Map Invoices
         const unpaidInv = (invRes.data || []).filter(inv => inv.status !== 'paid');
@@ -165,12 +168,12 @@ function PortalContent() {
                       <td><strong>${Number(inv.total || 0).toFixed(2)}</strong></td>
                       <td>
                         <div style={{ display: 'flex', gap: '8px' }}>
-                          <button className={`${styles.actionBtn} ${styles.payBtn}`}>
+                          <Link href={`/portal/${inv.id}`} className={`${styles.actionBtn} ${styles.payBtn}`} style={{ textDecoration: 'none' }}>
                             <CreditCard size={14} /> Pay Now
-                          </button>
-                          <button className={styles.actionBtn} title="Download PDF">
+                          </Link>
+                          <Link href={`/portal/${inv.id}`} className={styles.actionBtn} title="View / Print Invoice" style={{ textDecoration: 'none' }}>
                             <Download size={14} />
-                          </button>
+                          </Link>
                         </div>
                       </td>
                     </tr>
@@ -208,7 +211,7 @@ function PortalContent() {
                       <td><span style={{ fontFamily: 'monospace', fontSize: '12px' }}>{unit.vin || '-'}</span></td>
                       <td>{unit.nextPM}</td>
                       <td>
-                        <button className={styles.actionBtn}>
+                        <button type="button" className={styles.actionBtn} onClick={() => setHistoryUnit(unit)}>
                           View History
                         </button>
                       </td>
@@ -224,6 +227,51 @@ function PortalContent() {
             </section>
           )}
         </>
+      )}
+
+      {historyUnit && (
+        <div style={{
+          position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.75)', backdropFilter: 'blur(4px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px'
+        }}>
+          <div style={{
+            backgroundColor: 'var(--color-surface)', borderRadius: '12px', border: '1px solid var(--color-border)',
+            maxWidth: '520px', width: '100%', maxHeight: '80vh', overflowY: 'auto', padding: '24px'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <h3 style={{ margin: 0, fontSize: '17px' }}>Service History — Unit #{historyUnit.unit_number}</h3>
+              <button type="button" onClick={() => setHistoryUnit(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '18px', color: 'var(--color-text-secondary)' }}>✕</button>
+            </div>
+            {(() => {
+              const unitJobs = allOrders.filter(wo => wo.unit_id === historyUnit.id);
+              if (unitJobs.length === 0) {
+                return <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)' }}>No service history recorded for this unit.</p>;
+              }
+              return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {unitJobs.map(wo => (
+                    <Link
+                      key={wo.id}
+                      href={`/portal/${wo.id}`}
+                      style={{
+                        display: 'block', padding: '10px 12px', borderRadius: '8px',
+                        border: '1px solid var(--color-border)', textDecoration: 'none', color: 'var(--color-text)'
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, fontSize: '13px' }}>
+                        <span>{wo.id}</span>
+                        <span style={{ textTransform: 'capitalize' }}>{(wo.status || 'new').replace(/_/g, ' ')}</span>
+                      </div>
+                      <div style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginTop: '4px' }}>
+                        {wo.complaint || 'Scheduled service / maintenance'}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              );
+            })()}
+          </div>
+        </div>
       )}
     </main>
   );

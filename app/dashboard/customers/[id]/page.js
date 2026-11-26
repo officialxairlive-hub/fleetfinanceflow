@@ -21,6 +21,24 @@ export default function CustomerDetailPage() {
   
   const [activeTab, setActiveTab] = useState('fleet');
 
+  // Edit Customer State
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [savingCustomer, setSavingCustomer] = useState(false);
+  const [editForm, setEditForm] = useState({
+    company: '',
+    contact: '',
+    status: 'active',
+    email: '',
+    phone: '',
+    address: '',
+    creditLimit: '',
+    paymentTerms: 'Net 30',
+    taxSetting: '',
+    labourRate: '145.00',
+    partsMarkup: '30',
+    notes: ''
+  });
+
   // Add Unit State
   const [showAddUnitModal, setShowAddUnitModal] = useState(false);
   const [savingUnit, setSavingUnit] = useState(false);
@@ -54,8 +72,8 @@ export default function CustomerDetailPage() {
           creditLimit: custRes.data.credit_limit,
           paymentTerms: custRes.data.payment_terms,
           taxSetting: custRes.data.tax_setting,
-          labourRate: custRes.data.labour_rate || custRes.data.custom_labour_rate || 145,
-          partsMarkup: custRes.data.parts_markup || custRes.data.custom_parts_markup || 30,
+          labourRate: custRes.data.labour_rate ?? 145,
+          partsMarkup: custRes.data.parts_markup ?? 30,
           createdAt: custRes.data.created_at
         });
         
@@ -146,6 +164,91 @@ export default function CustomerDetailPage() {
     return new Date(dateStr).toLocaleDateString('en-CA');
   };
 
+  const handleOpenEditModal = () => {
+    if (!customer) return;
+    setEditForm({
+      company: customer.company || '',
+      contact: customer.contact || '',
+      status: customer.status || 'active',
+      email: customer.email || '',
+      phone: customer.phone || '',
+      address: customer.address || '',
+      creditLimit: customer.creditLimit != null ? String(customer.creditLimit) : '0',
+      paymentTerms: customer.paymentTerms || 'Net 30',
+      taxSetting: customer.taxSetting || '',
+      labourRate: customer.labourRate != null ? String(customer.labourRate) : '145.00',
+      partsMarkup: customer.partsMarkup != null ? String(customer.partsMarkup) : '30',
+      notes: customer.notes || ''
+    });
+    setShowEditModal(true);
+  };
+
+  const handleSaveCustomer = async (e) => {
+    e.preventDefault();
+    if (!editForm.company.trim()) {
+      alert('Company name is required.');
+      return;
+    }
+    setSavingCustomer(true);
+    try {
+      const labourRateNum = parseFloat(editForm.labourRate);
+      const partsMarkupNum = parseFloat(editForm.partsMarkup);
+      const creditLimitNum = parseFloat(editForm.creditLimit);
+      const updates = {
+        company: editForm.company.trim(),
+        contact: editForm.contact.trim(),
+        status: editForm.status || 'active',
+        email: editForm.email.trim(),
+        phone: editForm.phone.trim(),
+        address: editForm.address.trim(),
+        credit_limit: Number.isFinite(creditLimitNum) ? creditLimitNum : 0,
+        payment_terms: editForm.paymentTerms || 'Net 30',
+        tax_setting: editForm.taxSetting.trim(),
+        labour_rate: Number.isFinite(labourRateNum) && labourRateNum > 0 ? labourRateNum : 145,
+        parts_markup: Number.isFinite(partsMarkupNum) && partsMarkupNum >= 0 ? partsMarkupNum : 30,
+        notes: editForm.notes
+      };
+
+      const { data: updated, error: updateErr } = await supabase
+        .from('customers')
+        .update(updates)
+        .eq('id', customerId)
+        .select()
+        .single();
+
+      if (updateErr) throw updateErr;
+
+      setCustomer(prev => ({
+        ...prev,
+        ...updated,
+        company: updated.company || updated.company_name || updates.company,
+        contact: updated.contact || updated.contact_name || updates.contact,
+        creditLimit: updated.credit_limit,
+        paymentTerms: updated.payment_terms,
+        taxSetting: updated.tax_setting,
+        labourRate: updated.labour_rate ?? updates.labour_rate,
+        partsMarkup: updated.parts_markup ?? updates.parts_markup
+      }));
+      setShowEditModal(false);
+    } catch (err) {
+      alert(`Error updating customer: ${err.message}`);
+    } finally {
+      setSavingCustomer(false);
+    }
+  };
+
+  const handleSaveNotes = async (newNotes) => {
+    try {
+      const { error: notesErr } = await supabase
+        .from('customers')
+        .update({ notes: newNotes })
+        .eq('id', customerId);
+      if (!notesErr) {
+        setCustomer(prev => (prev ? { ...prev, notes: newNotes } : prev));
+      }
+    } catch (_) {}
+  };
+
   if (isLoading) {
     return <div className={styles.container} style={{ padding: '3rem', textAlign: 'center' }}>Loading customer details...</div>;
   }
@@ -183,7 +286,7 @@ export default function CustomerDetailPage() {
             <span>Customer since {formatDate(customer.createdAt)}</span>
           </p>
         </div>
-        <button className={styles.btnOutline}>
+        <button type="button" className={styles.btnOutline} onClick={handleOpenEditModal}>
           <Edit2 size={16} /> Edit Customer
         </button>
       </div>
@@ -249,6 +352,12 @@ export default function CustomerDetailPage() {
           <textarea 
             className={styles.notesArea} 
             defaultValue={customer.notes || ''}
+            key={customer.notes || 'empty-notes'}
+            onBlur={(e) => {
+              if (e.target.value !== (customer.notes || '')) {
+                handleSaveNotes(e.target.value);
+              }
+            }}
             placeholder="Add customer notes here..."
           />
         </div>
@@ -619,6 +728,191 @@ export default function CustomerDetailPage() {
                   disabled={savingUnit}
                 >
                   {savingUnit ? 'Saving Unit...' : 'Save Fleet Unit'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Customer Modal */}
+      {showEditModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.75)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '16px'
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderRadius: '12px',
+              border: '1px solid var(--color-border)',
+              maxWidth: '580px',
+              width: '100%',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              padding: '24px',
+              boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>Edit Customer</h2>
+              <button
+                type="button"
+                onClick={() => setShowEditModal(false)}
+                style={{ background: 'none', border: 'none', color: 'var(--color-text-secondary)', cursor: 'pointer', padding: '4px' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveCustomer}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Company Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.company}
+                    onChange={(e) => setEditForm({ ...editForm, company: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '14px' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Contact Name</label>
+                  <input
+                    type="text"
+                    value={editForm.contact}
+                    onChange={(e) => setEditForm({ ...editForm, contact: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '14px' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Email</label>
+                  <input
+                    type="email"
+                    value={editForm.email}
+                    onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '14px' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Phone</label>
+                  <input
+                    type="tel"
+                    value={editForm.phone}
+                    onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '14px' }}
+                  />
+                </div>
+                <div style={{ gridColumn: '1 / -1' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Address</label>
+                  <input
+                    type="text"
+                    value={editForm.address}
+                    onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '14px' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Status</label>
+                  <select
+                    value={editForm.status}
+                    onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '14px' }}
+                  >
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Payment Terms</label>
+                  <select
+                    value={editForm.paymentTerms}
+                    onChange={(e) => setEditForm({ ...editForm, paymentTerms: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '14px' }}
+                  >
+                    <option value="Due on Receipt">Due on Receipt</option>
+                    <option value="Net 15">Net 15</option>
+                    <option value="Net 30">Net 30</option>
+                    <option value="Net 45">Net 45</option>
+                    <option value="Net 60">Net 60</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Credit Limit ($)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={editForm.creditLimit}
+                    onChange={(e) => setEditForm({ ...editForm, creditLimit: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '14px' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Tax / PST #</label>
+                  <input
+                    type="text"
+                    value={editForm.taxSetting}
+                    onChange={(e) => setEditForm({ ...editForm, taxSetting: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '14px' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Custom Labour Rate ($/hr)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={editForm.labourRate}
+                    onChange={(e) => setEditForm({ ...editForm, labourRate: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '14px' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Custom Parts Markup (%)</label>
+                  <input
+                    type="number"
+                    step="1"
+                    min="0"
+                    value={editForm.partsMarkup}
+                    onChange={(e) => setEditForm({ ...editForm, partsMarkup: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '14px' }}
+                  />
+                </div>
+                <div style={{ gridColumn: '1 / -1' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>Notes</label>
+                  <textarea
+                    rows={3}
+                    value={editForm.notes}
+                    onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-surface)', color: 'var(--color-text)', fontSize: '14px', resize: 'vertical' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => setShowEditModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={savingCustomer}
+                >
+                  {savingCustomer ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>

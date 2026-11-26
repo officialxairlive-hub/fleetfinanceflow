@@ -67,12 +67,6 @@ export default function WorkOrderDetailPage() {
   const timerIntervalRef = useRef(null);
   const timerStartRef = useRef(null);
 
-  // Complaint / Cause / Correction
-  const [complaint, setComplaint] = useState('');
-  const [cause, setCause] = useState('');
-  const [correction, setCorrection] = useState('');
-  const [savingCCC, setSavingCCC] = useState(false);
-
   // Notes
   const [internalNotes, setInternalNotes] = useState('');
   const [customerNotes, setCustomerNotes] = useState('');
@@ -137,10 +131,10 @@ export default function WorkOrderDetailPage() {
           try {
             const { data: custData } = await supabase
               .from('customers')
-              .select('labour_rate, custom_labour_rate')
+              .select('labour_rate')
               .eq('id', data.customer_id)
               .single();
-            const cr = parseFloat(custData?.labour_rate) || parseFloat(custData?.custom_labour_rate);
+            const cr = parseFloat(custData?.labour_rate);
             if (cr > 0) {
               custRate = cr;
             }
@@ -149,10 +143,10 @@ export default function WorkOrderDetailPage() {
           try {
             const { data: custData } = await supabase
               .from('customers')
-              .select('labour_rate, custom_labour_rate')
+              .select('labour_rate')
               .ilike('company', data.customer_name)
               .single();
-            const cr = parseFloat(custData?.labour_rate) || parseFloat(custData?.custom_labour_rate);
+            const cr = parseFloat(custData?.labour_rate);
             if (cr > 0) {
               custRate = cr;
             }
@@ -181,9 +175,6 @@ export default function WorkOrderDetailPage() {
           parts: data.parts || []
         });
 
-        setComplaint(data.complaint || '');
-        setCause(data.cause || '');
-        setCorrection(data.correction || '');
         setInternalNotes(data.internal_notes || '');
         setCustomerNotes(data.customer_notes || '');
         setLiveTimer(data.timer || 0);
@@ -259,27 +250,6 @@ export default function WorkOrderDetailPage() {
     const m = Math.floor((seconds % 3600) / 60);
     const s = seconds % 60;
     return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  };
-
-  // CCC Save
-  const handleSaveCCC = async () => {
-    setSavingCCC(true);
-    try {
-      const { error } = await supabase
-        .from('work_orders')
-        .update({
-          complaint,
-          cause,
-          correction
-        })
-        .eq('id', id);
-      if (error) throw error;
-      setWo(prev => ({ ...prev, complaint, cause, correction }));
-    } catch (err) {
-      alert(`Error saving Complaint/Cause/Correction: ${err.message}`);
-    } finally {
-      setSavingCCC(false);
-    }
   };
 
   // Notes Save
@@ -904,57 +874,6 @@ export default function WorkOrderDetailPage() {
               <div>
                 <span className={styles.label}>Priority</span>
                 <p style={{ textTransform: 'capitalize' }}>{wo.priority || 'Normal'}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Complaint / Cause / Correction */}
-          <div className={styles.card}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h2 className={styles.cardTitle} style={{ margin: 0 }}>Complaint, Cause & Correction</h2>
-              <button 
-                type="button" 
-                className="btn btn-outline"
-                onClick={handleSaveCCC}
-                disabled={savingCCC}
-                style={{ padding: '0.4rem 0.75rem', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}
-              >
-                <Save size={14} />
-                {savingCCC ? 'Saving...' : 'Save Info'}
-              </button>
-            </div>
-            <div style={{ display: 'grid', gap: '1rem' }}>
-              <div>
-                <label className={styles.label}>Customer Complaint (3 C's)</label>
-                <textarea 
-                  className={styles.textarea} 
-                  rows={2} 
-                  value={complaint} 
-                  onChange={(e) => setComplaint(e.target.value)} 
-                  placeholder="e.g. Customer states brakes are squeaking..." 
-                />
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label className={styles.label}>Cause (Diagnosis)</label>
-                  <textarea 
-                    className={styles.textarea} 
-                    rows={2} 
-                    value={cause} 
-                    onChange={(e) => setCause(e.target.value)} 
-                    placeholder="e.g. Found front brake pads worn down to 2mm..." 
-                  />
-                </div>
-                <div>
-                  <label className={styles.label}>Correction (Repair)</label>
-                  <textarea 
-                    className={styles.textarea} 
-                    rows={2} 
-                    value={correction} 
-                    onChange={(e) => setCorrection(e.target.value)} 
-                    placeholder="e.g. Replaced front brake pads and machined rotors..." 
-                  />
-                </div>
               </div>
             </div>
           </div>

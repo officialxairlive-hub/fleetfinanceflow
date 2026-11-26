@@ -26,6 +26,7 @@ export default function InvoiceDetail() {
   const [invoice, setInvoice] = useState(null);
   const [customer, setCustomer] = useState(null);
   const [workOrder, setWorkOrder] = useState(null);
+  const [unit, setUnit] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [error, setError] = useState(null);
@@ -84,6 +85,13 @@ export default function InvoiceDetail() {
     cause: '',
     correction: ''
   });
+
+  const formatPstLabel = (raw) => {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return '';
+    const stripped = trimmed.replace(/^(?:tax\s*\/\s*)?pst\s*#?\s*:?\s*/i, '').trim();
+    return `PST # ${stripped || trimmed}`;
+  };
 
   // Pure function to calculate exact financials from Work Order (Single Source of Truth)
   function computeFromWO(wo, cust, inv) {
@@ -289,6 +297,18 @@ export default function InvoiceDetail() {
             };
           }
         }
+
+        // 3b. Resolve and Fetch Linked Unit (for VIN & Kilometers)
+        let loadedUnit = null;
+        if (loadedWo?.unit_id) {
+          const { data: unitData } = await supabase
+            .from('units')
+            .select('id, unit_number, vin, mileage, make, model, year')
+            .eq('id', loadedWo.unit_id)
+            .single();
+          if (unitData) loadedUnit = unitData;
+        }
+        setUnit(loadedUnit);
 
         // 4. Compute Exact Financials & Line Items strictly from Work Order
         const comp = computeFromWO(loadedWo, loadedCustomer, invData);
@@ -592,7 +612,7 @@ Address: ${shop.address}`;
 
   const handleQuickMarkPaid = () => handleUpdateInvoiceStatus('paid');
 
-  const handleDownloadInvoicePdf = () => {
+  const handleDownloadInvoicePdf = async () => {
     const loadScript = (src) => new Promise((resolve, reject) => {
       if (document.querySelector(`script[src="${src}"]`)) return resolve();
       const s = document.createElement('script');
@@ -602,7 +622,46 @@ Address: ${shop.address}`;
       document.head.appendChild(s);
     });
 
-    loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').then(() => {
+    const loadImageForPdf = (src) => new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      if (!src.startsWith('data:')) {
+        img.crossOrigin = 'anonymous';
+      }
+      const timeout = setTimeout(() => resolve(null), 5000);
+      img.onload = () => {
+        clearTimeout(timeout);
+        try {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) return resolve(null);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve({
+            dataUrl: canvas.toDataURL('image/png'),
+            width: w,
+            height: h
+          });
+        } catch {
+          resolve(null);
+        }
+      };
+      img.onerror = () => {
+        clearTimeout(timeout);
+        resolve(null);
+      };
+      img.src = src;
+    });
+
+    try {
+      const shouldShowLogo = Boolean(logoUrl && logoPreferences?.showLogoOnInvoices !== false);
+      const [, logoData] = await Promise.all([
+        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+        shouldShowLogo ? loadImageForPdf(logoUrl) : Promise.resolve(null)
+      ]);
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF({
         orientation: 'p',
@@ -689,17 +748,34 @@ Address: ${shop.address}`;
       let y = 36;
 
       // ─── 1. TOP HEADER ──────────────────────────────────────────
+      const rightX = PW - MR;
+      let infoX = ML;
+      let headerHeight = 86;
+
+      if (logoData) {
+        const sizePref = logoPreferences?.logoSize || 'medium';
+        const maxLogoH = sizePref === 'small' ? 42 : sizePref === 'large' ? 72 : 56;
+        const maxLogoW = sizePref === 'small' ? 90 : sizePref === 'large' ? 140 : 115;
+        const scale = Math.min(maxLogoW / logoData.width, maxLogoH / logoData.height);
+        const logoW = logoData.width * scale;
+        const logoH = logoData.height * scale;
+        const logoY = y + Math.max(4, (68 - logoH) / 2);
+        pdf.addImage(logoData.dataUrl, 'PNG', ML, logoY, logoW, logoH);
+        infoX = ML + logoW + 12;
+        headerHeight = Math.max(86, logoH + 18);
+      }
+
+      const infoMaxW = Math.max(160, rightX - 150 - infoX);
       const shopName = (shop?.companyName || '').toUpperCase();
-      writeText(shopName, ML, y + 14, { size: 15, bold: true, color: C.title });
-      writeText('COMMERCIAL FLEET MAINTENANCE & REPAIR SERVICES', ML, y + 26, { size: 7, bold: true, color: C.muted });
-      writeText(shop?.address || '', ML, y + 38, { size: 8, color: C.body });
-      writeText(`Tel: ${shop?.phone || ''}  •  Email: ${shop?.email || ''}`, ML, y + 49, { size: 8, color: C.body });
+      writeText(shopName, infoX, y + 14, { size: 15, bold: true, color: C.title, maxWidth: infoMaxW });
+      writeText('COMMERCIAL FLEET MAINTENANCE & REPAIR SERVICES', infoX, y + 26, { size: 7, bold: true, color: C.muted, maxWidth: infoMaxW });
+      writeText(shop?.address || '', infoX, y + 38, { size: 8, color: C.body, maxWidth: infoMaxW });
+      writeText(`Tel: ${shop?.phone || ''}  •  Email: ${shop?.email || ''}`, infoX, y + 49, { size: 8, color: C.body, maxWidth: infoMaxW });
       if (shop?.taxNumber) {
-        writeText(shop.taxNumber, ML, y + 60, { size: 8, bold: true, color: C.body });
+        writeText(shop.taxNumber, infoX, y + 60, { size: 8, bold: true, color: C.body, maxWidth: infoMaxW });
       }
 
       // Right: INVOICE Title & Metadata
-      const rightX = PW - MR;
       writeText('INVOICE', rightX, y + 16, { size: 22, bold: true, color: C.title, align: 'right' });
       writeText(`Invoice #: ${invoice?.id || '—'}`, rightX, y + 31, { size: 10, bold: true, color: C.title, align: 'right' });
 
@@ -716,7 +792,7 @@ Address: ${shop.address}`;
       writeText(`Issue Date: ${dateFmt(invoice?.issueDate)}`, rightX, y + 66, { size: 8, color: C.body, align: 'right' });
       writeText(`Due Date: ${dateFmt(invoice?.dueDate)}`, rightX, y + 77, { size: 8, bold: true, color: C.title, align: 'right' });
 
-      y += 86;
+      y += headerHeight;
       drawHLine(ML, y, rightX, C.darkBorder, 1.25);
       y += 10;
 
@@ -750,7 +826,7 @@ Address: ${shop.address}`;
         cy += 11;
       }
       if (customer?.tax_setting) {
-        writeText(`Tax / PST #: ${customer.tax_setting}`, card1X + 8, cy, { size: 7.5, bold: true, color: C.body });
+        writeText(formatPstLabel(customer.tax_setting), card1X + 8, cy, { size: 8, color: C.body });
       }
 
       // Right Card: JOB / FLEET VEHICLE REFERENCE
@@ -769,11 +845,14 @@ Address: ${shop.address}`;
         writeText(`Trailer: ${workOrder.trailer}`, card2X + 8, cy, { size: 8, color: C.body });
         cy += 11;
       }
-      writeText(`Lead Technician: ${workOrder?.tech_name || 'Shop Tech'}`, card2X + 8, cy, { size: 8, color: C.body });
+      const unitVin = unit?.vin || workOrder?.vin || '';
+      const unitKm = unit?.mileage ?? workOrder?.mileage ?? workOrder?.kilometers ?? null;
+      const kmDisplay = unitKm != null && unitKm !== '' ? `${Number(unitKm).toLocaleString()} km` : '—';
+      writeText(`Kilometers: ${kmDisplay}`, card2X + 8, cy, { size: 8, color: C.body });
       cy += 11;
-      if (workOrder?.vin) {
-        writeText(`VIN: ${workOrder.vin}`, card2X + 8, cy, { size: 7.5, color: C.muted });
-      } else if (invoice?.po_number || workOrder?.po_number) {
+      writeText(`VIN: ${unitVin || '—'}`, card2X + 8, cy, { size: 8, color: C.body });
+      cy += 11;
+      if (invoice?.po_number || workOrder?.po_number) {
         writeText(`PO #: ${invoice?.po_number || workOrder?.po_number}`, card2X + 8, cy, { size: 8, bold: true, color: C.body });
       }
 
@@ -899,26 +978,48 @@ Address: ${shop.address}`;
       y += 12;
 
       // ─── 5. TOTALS & REMITTANCE SUMMARY ─────────────────────────
-      if (y > PH - 150) {
-        pdf.addPage();
-        y = 36;
-      }
-
       const totalsW = 215;
       const totalsX = rightX - totalsW;
       const remW = CW - totalsW - 20;
 
-      // Left: Remittance Box
-      drawRect(ML, y, remW, 105, C.fillCard, C.border, 0.5);
-      writeText('PAYMENT TERMS & REMITTANCE', ML + 10, y + 13, { size: 7.5, bold: true, color: C.title });
-      writeText('Payment Terms: Net 30 Days from Invoice Date', ML + 10, y + 27, { size: 8, bold: true, color: C.body });
-      writeText(`Please make cheques payable to: ${shop?.companyName || ''}`, ML + 10, y + 40, { size: 8, color: C.body });
-      if (shop?.email) {
-        writeText(`Interac e-Transfer / Inquiries: ${shop.email}`, ML + 10, y + 53, { size: 8, color: C.body });
+      const paymentTermsText =
+        'Any warranties on the parts and accessories sold hereby are made by the manufacturer. ' +
+        'You understand and agree that we make no warranties of any kind unless expressed in writing. ' +
+        'You hereby authorize us to perform the repair work herein set forth and to purchase the necessary material and parts to perform such repair work. ' +
+        'You agree that we are not responsible for loss or damage to your vehicle or articles left in your vehicle in case of fire, theft, or any other cause beyond our control or for any delays caused by unavailability of parts or delays in part shipments by the supplier or transporter. ' +
+        'In addition, you agree that we are not responsible for damages to your vehicle from freezing due to lack of antifreeze. ' +
+        'You hereby grant our employees permission to operate your vehicle on streets, highways, or elsewhere for the purpose of testing and/or inspection. ' +
+        "You acknowledge and agree that an express mechanic's lien on your vehicle is granted to secure payment of this invoice for the repair work detailed in this invoice.";
+
+      pdf.setFontSize(6.8);
+      pdf.setFont('helvetica', 'normal');
+      const wrappedTerms = pdf.splitTextToSize(paymentTermsText, remW - 18);
+      const termsLineH = 8.8;
+      const remH = Math.max(125, 22 + wrappedTerms.length * termsLineH + 46);
+
+      if (y + remH > PH - 52) {
+        pdf.addPage();
+        y = 36;
       }
-      writeText('Warranty: 90 Days / 10,000 km on labor and certified parts.', ML + 10, y + 66, { size: 7, italic: true, color: C.muted });
-      writeText('Late payments are subject to standard 2% monthly finance fee.', ML + 10, y + 78, { size: 7, italic: true, color: C.muted });
-      writeText('Thank you for trusting us with your commercial fleet repairs!', ML + 10, y + 93, { size: 8, bold: true, color: C.title });
+
+      // Left: Payment Information & Signature Box
+      drawRect(ML, y, remW, remH, C.fillCard, C.border, 0.5);
+      writeText('PAYMENT INFORMATION', ML + 9, y + 13, { size: 7.5, bold: true, color: C.title });
+      let py = y + 24;
+      wrappedTerms.forEach((line) => {
+        writeText(line, ML + 9, py, { size: 6.8, color: C.body });
+        py += termsLineH;
+      });
+
+      py += 10;
+      writeText('Customer Signature:', ML + 9, py, { size: 7.5, bold: true, color: C.title });
+      drawHLine(ML + 90, py + 1, ML + remW - 10, C.darkBorder, 0.6);
+
+      py += 18;
+      writeText('Printed Name:', ML + 9, py, { size: 7.5, bold: true, color: C.title });
+      drawHLine(ML + 68, py + 1, ML + remW - 88, C.darkBorder, 0.6);
+      writeText('Date:', ML + remW - 82, py, { size: 7.5, bold: true, color: C.title });
+      drawHLine(ML + remW - 58, py + 1, ML + remW - 10, C.darkBorder, 0.6);
 
       // Right: Detailed Totals Block
       let ty = y;
@@ -961,10 +1062,10 @@ Address: ${shop.address}`;
       writeText(`Page 1 of 1  •  Official Invoice Record  •  ${new Date().toLocaleDateString('en-CA')}`, rightX, footY + 14, { size: 7, color: C.muted, align: 'right' });
 
       pdf.save(`Invoice_${invoice?.id || 'fleet_invoice'}.pdf`);
-    }).catch((err) => {
+    } catch (err) {
       console.error('PDF error:', err);
       alert('Failed to generate PDF: ' + (err?.message || err));
-    });
+    }
   };
 
   const handleRecordPayment = async (e) => {
@@ -1199,9 +1300,7 @@ Address: ${shop.address}`;
               <p>{customer?.email || ''}</p>
               <p>{customer?.phone || ''}</p>
               {customer?.tax_setting && (
-                <p style={{ marginTop: '4px', fontSize: '12px', color: 'var(--color-primary)', fontWeight: 600 }}>
-                  Tax / PST #: {customer.tax_setting}
-                </p>
+                <p>{formatPstLabel(customer.tax_setting)}</p>
               )}
             </div>
 
@@ -1228,7 +1327,14 @@ Address: ${shop.address}`;
               )}
               <p><strong>Unit / Truck:</strong> {workOrder?.unit_display || 'Heavy Duty Fleet Unit'}</p>
               {workOrder?.trailer && <p><strong>Trailer:</strong> {workOrder.trailer}</p>}
-              <p><strong>Service Advisor / Tech:</strong> {workOrder?.tech_name || 'Thompson Heavy Duty Team'}</p>
+              <p>
+                <strong>Kilometers:</strong>{' '}
+                {(unit?.mileage ?? workOrder?.mileage ?? workOrder?.kilometers) != null &&
+                (unit?.mileage ?? workOrder?.mileage ?? workOrder?.kilometers) !== ''
+                  ? `${Number(unit?.mileage ?? workOrder?.mileage ?? workOrder?.kilometers).toLocaleString()} km`
+                  : '—'}
+              </p>
+              <p><strong>VIN:</strong> {unit?.vin || workOrder?.vin || '—'}</p>
             </div>
           </div>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
 import { DollarSign, Clock, TrendingUp, ArrowRight, Calculator } from 'lucide-react';
 import styles from './ROICalculator.module.css';
@@ -152,10 +153,10 @@ export default function ROICalculator() {
                 </div>
               </div>
 
-              <button className={`btn btn-primary btn-lg ${styles.roiCta}`}>
+              <Link href="/signup" className={`btn btn-primary btn-lg ${styles.roiCta}`}>
                 Recover Your Profit Now
                 <ArrowRight size={18} />
-              </button>
+              </Link>
             </div>
           </div>
         </motion.div>
