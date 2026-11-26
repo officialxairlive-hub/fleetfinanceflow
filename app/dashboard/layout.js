@@ -32,20 +32,35 @@ import {
 } from 'lucide-react';
 import styles from './dashboard.module.css';
 
-const navItems = [
-  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'Work Orders', href: '/dashboard/jobs', icon: Wrench },
-  { label: 'Technicians & Team', href: '/dashboard/technicians', icon: Users },
-  { label: 'Customers & Fleets', href: '/dashboard/customers', icon: Truck },
-  { label: 'Dispatch Board', href: '/dashboard/dispatch', icon: Map },
-  { label: 'Parts & Inventory', href: '/dashboard/parts', icon: PackageCheck },
-  { label: 'Invoices', href: '/dashboard/invoices', icon: Receipt },
-  { label: 'Estimates', href: '/dashboard/estimates', icon: FileText },
-  { label: 'Fleet Maintenance', href: '/dashboard/maintenance', icon: Shield },
-  { label: 'Inspections', href: '/dashboard/inspections', icon: ClipboardList },
-  { label: 'Labour Tracking', href: '/dashboard/labour', icon: Clock },
-  { label: 'Reports', href: '/dashboard/reports', icon: BarChart3 },
-  { label: 'Settings', href: '/dashboard/settings', icon: Settings },
+const navGroups = [
+  {
+    title: 'Operations',
+    items: [
+      { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+      { label: 'Work Orders', href: '/dashboard/jobs', icon: Wrench },
+      { label: 'Dispatch Board', href: '/dashboard/dispatch', icon: Map },
+      { label: 'Estimates', href: '/dashboard/estimates', icon: FileText },
+      { label: 'Inspections', href: '/dashboard/inspections', icon: ClipboardList },
+    ],
+  },
+  {
+    title: 'Billing & Fleet',
+    items: [
+      { label: 'Invoices', href: '/dashboard/invoices', icon: Receipt },
+      { label: 'Customers & Fleets', href: '/dashboard/customers', icon: Truck },
+      { label: 'Parts & Inventory', href: '/dashboard/parts', icon: PackageCheck },
+      { label: 'Fleet Maintenance', href: '/dashboard/maintenance', icon: Shield },
+    ],
+  },
+  {
+    title: 'Management',
+    items: [
+      { label: 'Technicians & Team', href: '/dashboard/technicians', icon: Users },
+      { label: 'Labour Tracking', href: '/dashboard/labour', icon: Clock },
+      { label: 'Reports', href: '/dashboard/reports', icon: BarChart3 },
+      { label: 'Settings', href: '/dashboard/settings', icon: Settings },
+    ],
+  },
 ];
 
 export default function DashboardLayout({ children }) {
@@ -299,22 +314,27 @@ export default function DashboardLayout({ children }) {
         </div>
 
         <nav className={styles.navMenu}>
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
-                onClick={() => setMobileSidebarOpen(false)}
-              >
-                <Icon size={18} className={styles.navIcon} />
-                <span>{item.label}</span>
-                {item.badge && <span className={styles.navBadge}>{item.badge}</span>}
-              </Link>
-            );
-          })}
+          {navGroups.map((group) => (
+            <div key={group.title} className={styles.navGroup}>
+              <div className={styles.navGroupLabel}>{group.title}</div>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(`${item.href}/`));
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
+                    onClick={() => setMobileSidebarOpen(false)}
+                  >
+                    <Icon size={16} className={styles.navIcon} />
+                    <span>{item.label}</span>
+                    {item.badge && <span className={styles.navBadge}>{item.badge}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* User Profile at Bottom */}
