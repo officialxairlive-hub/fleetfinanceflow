@@ -158,17 +158,17 @@ export default function DashboardPage() {
 
   return (
     <div className={styles.dashboardContainer}>
-      {/* Top Banner Welcome */}
+      {/* Minimal Page Header */}
       <div className={styles.welcomeBanner}>
         <div>
-          <h1 className={styles.pageTitle}>Shop Live Command Center</h1>
+          <h1 className={styles.pageTitle}>Overview</h1>
           <p className={styles.pageSubtitle}>
-            Real-time overview of active repair orders, technician floor hours, parts bottlenecks, and margin tracking.
+            Active repair orders, floor hours, and shop margin performance.
           </p>
         </div>
-        <div className={styles.bannerBadge}>
+        <div className={styles.syncStatus}>
           <span className={styles.liveDot} />
-          <span>Live Floor Sync Active (Supabase)</span>
+          <span>Synced</span>
         </div>
       </div>
 
@@ -233,234 +233,31 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* 2. 6-Module Live Shop Operations Radar (Mini Window Previews) */}
-          <div className={styles.cockpitSection}>
-            <div className={styles.cockpitHeader}>
-              <h3 className={styles.cockpitTitle}>
-                <Layers size={17} color="var(--color-primary)" />
-                Shop Operations Radar (Live Section Previews)
-              </h3>
-              <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
-                Click any window to open live workspace
-              </span>
-            </div>
-
-            <div className={styles.cockpitGrid}>
-              {/* Window 1: Work Orders Live Stream */}
-              <Link href="/dashboard/jobs" className={styles.windowCard}>
-                <div className={styles.windowTitleBar}>
-                  <span className={styles.windowTitle}>
-                    <Wrench size={14} color="#2563FF" />
-                    Work Orders
-                  </span>
-                  <span className={`${styles.windowBadge} ${styles.badgeBlue}`}>
-                    {activeJobsCount} Active
-                  </span>
-                </div>
-                <div className={styles.windowBody}>
-                  {openJobs.length === 0 ? (
-                    <div style={{ padding: '16px 0', textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '0.74rem' }}>
-                      No active work orders
-                    </div>
-                  ) : (
-                    openJobs.slice(0, 2).map((j, i) => (
-                      <div key={i} className={styles.windowRow}>
-                        <div>
-                          <div className={styles.windowRowMain}>{j.unit}</div>
-                          <div className={styles.windowRowSub}>{j.issue?.slice(0, 32)}...</div>
-                        </div>
-                        <span className={`${styles.windowPill} ${j.status === 'waiting_parts' ? styles.badgeOrange : styles.badgeBlue}`}>
-                          {j.status === 'waiting_parts' ? 'Parts' : 'In Bay'}
-                        </span>
-                      </div>
-                    ))
-                  )}
-                </div>
-                <div className={styles.windowFooter}>
-                  <span>Open Work Orders ({openJobs.length})</span>
-                  <ChevronRight size={13} />
-                </div>
-              </Link>
-
-              {/* Window 2: Waiting on Parts */}
-              <Link href="/dashboard/jobs" className={styles.windowCard}>
-                <div className={styles.windowTitleBar}>
-                  <span className={styles.windowTitle}>
-                    <AlertTriangle size={14} color="#D97706" />
-                    Waiting on Parts
-                  </span>
-                  <span className={`${styles.windowBadge} ${waitingPartsJobs.length > 0 ? styles.badgeOrange : styles.badgeGreen}`}>
-                    {waitingPartsJobs.length} Jobs Blocked
-                  </span>
-                </div>
-                <div className={styles.windowBody}>
-                  {waitingPartsJobs.length === 0 ? (
-                    <div style={{ padding: '16px 0', textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '0.74rem' }}>
-                      No jobs waiting on parts
-                    </div>
-                  ) : (
-                    waitingPartsJobs.slice(0, 2).map((b, i) => (
-                      <div key={i} className={styles.windowRow}>
-                        <div>
-                          <div className={styles.windowRowMain}>{b.unit}</div>
-                          <div className={styles.windowRowSub}>{b.customer || 'Customer'}</div>
-                        </div>
-                        <span className={`${styles.windowPill} ${styles.badgeOrange}`}>
-                          Parts
-                        </span>
-                      </div>
-                    ))
-                  )}
-                </div>
-                <div className={styles.windowFooter}>
-                  <span>View Blocked Jobs</span>
-                  <ChevronRight size={13} />
-                </div>
-              </Link>
-
-              {/* Window 3: Floor Labor & Tech Clocks */}
-              <Link href="/dashboard/labour" className={styles.windowCard}>
-                <div className={styles.windowTitleBar}>
-                  <span className={styles.windowTitle}>
-                    <Clock size={14} color="#D97706" />
-                    Floor Labor Clocks
-                  </span>
-                  <span className={`${styles.windowBadge} ${styles.badgeOrange}`}>
-                    {activeTechsCount} On Floor
-                  </span>
-                </div>
-                <div className={styles.windowBody}>
-                  {technicians.length === 0 ? (
-                    <div style={{ padding: '16px 0', textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '0.74rem' }}>
-                      No technicians clocked in
-                    </div>
-                  ) : (
-                    technicians.slice(0, 2).map((t, i) => (
-                      <div key={i} className={styles.windowRow}>
-                        <div>
-                          <div className={styles.windowRowMain}>{t.name} ({t.avatar})</div>
-                          <div className={styles.windowRowSub}>Job: {t.activeJob}</div>
-                        </div>
-                        <span className={`${styles.windowPill} ${styles.badgeGreen}`}>{t.status}</span>
-                      </div>
-                    ))
-                  )}
-                </div>
-                <div className={styles.windowFooter}>
-                  <span>View Floor Clocks ({technicians.length})</span>
-                  <ChevronRight size={13} />
-                </div>
-              </Link>
-
-              {/* Window 4: Ready to Invoice */}
-              <Link href="/dashboard/jobs" className={styles.windowCard}>
-                <div className={styles.windowTitleBar}>
-                  <span className={styles.windowTitle}>
-                    <CheckCircle2 size={14} color="#7C3AED" />
-                    Ready to Invoice
-                  </span>
-                  <span className={`${styles.windowBadge} ${styles.badgePurple}`}>
-                    {readyToInvoiceJobs.length} Ready
-                  </span>
-                </div>
-                <div className={styles.windowBody}>
-                  {readyToInvoiceJobs.length === 0 ? (
-                    <div style={{ padding: '16px 0', textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '0.74rem' }}>
-                      No jobs ready to invoice
-                    </div>
-                  ) : (
-                    readyToInvoiceJobs.slice(0, 2).map((est, i) => (
-                      <div key={i} className={styles.windowRow}>
-                        <div>
-                          <div className={styles.windowRowMain}>{est.id} · {est.customer}</div>
-                          <div className={styles.windowRowSub}>{est.unit}</div>
-                        </div>
-                        <span className={`${styles.windowPill} ${styles.badgePurple}`}>{est.billedLabor}</span>
-                      </div>
-                    ))
-                  )}
-                </div>
-                <div className={styles.windowFooter}>
-                  <span>Process Invoices</span>
-                  <ChevronRight size={13} />
-                </div>
-              </Link>
-
-              {/* Window 5: Invoices & Payments */}
-              <Link href="/dashboard/invoices" className={styles.windowCard}>
-                <div className={styles.windowTitleBar}>
-                  <span className={styles.windowTitle}>
-                    <CreditCard size={14} color="#2563FF" />
-                    Invoices & Payments
-                  </span>
-                  <span className={`${styles.windowBadge} ${styles.badgeBlue}`}>
-                    {unbilledInvoices.length} Unpaid
-                  </span>
-                </div>
-                <div className={styles.windowBody}>
-                  {invoices.length === 0 ? (
-                    <div style={{ padding: '16px 0', textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '0.74rem' }}>
-                      No invoices recorded
-                    </div>
-                  ) : (
-                    invoices.slice(0, 2).map((inv, i) => (
-                      <div key={i} className={styles.windowRow}>
-                        <div>
-                          <div className={styles.windowRowMain}>{inv.id} · {inv.customer_id || 'Fleet'}</div>
-                          <div className={styles.windowRowSub}>Issue: {inv.issue_date || 'Today'}</div>
-                        </div>
-                        <span className={`${styles.windowPill} ${inv.status === 'paid' ? styles.badgeGreen : styles.badgeBlue}`}>
-                          ${(parseFloat(inv.total) || 0).toFixed(2)} CAD
-                        </span>
-                      </div>
-                    ))
-                  )}
-                </div>
-                <div className={styles.windowFooter}>
-                  <span>Open Invoices & Collections ({invoices.length})</span>
-                  <ChevronRight size={13} />
-                </div>
-              </Link>
-
-              {/* Window 6: Parts & Inventory Health */}
-              <Link href="/dashboard/parts" className={styles.windowCard}>
-                <div className={styles.windowTitleBar}>
-                  <span className={styles.windowTitle}>
-                    <Package size={14} color="#059669" />
-                    Parts & Inventory
-                  </span>
-                  <span className={`${styles.windowBadge} ${lowStockParts.length > 0 ? styles.badgeOrange : styles.badgeGreen}`}>
-                    {lowStockParts.length > 0 ? `${lowStockParts.length} Low Stock` : `${parts.length} In Stock`}
-                  </span>
-                </div>
-                <div className={styles.windowBody}>
-                  {parts.length === 0 ? (
-                    <div style={{ padding: '16px 0', textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '0.74rem' }}>
-                      No inventory parts recorded
-                    </div>
-                  ) : (
-                    parts.slice(0, 2).map((p, i) => (
-                      <div key={i} className={styles.windowRow}>
-                        <div>
-                          <div className={styles.windowRowMain}>{p.part_number || p.partNumber}</div>
-                          <div className={styles.windowRowSub}>{p.description?.slice(0, 24)}...</div>
-                        </div>
-                        <span className={`${styles.windowPill} ${(p.qty_on_hand || p.qtyOnHand || 0) <= (p.min_stock || p.minStock || 5) ? styles.badgeOrange : styles.badgeGreen}`}>
-                          Qty: {p.qty_on_hand || p.qtyOnHand || 0}
-                        </span>
-                      </div>
-                    ))
-                  )}
-                </div>
-                <div className={styles.windowFooter}>
-                  <span>Parts & Inventory ({parts.length})</span>
-                  <ChevronRight size={13} />
-                </div>
-              </Link>
-            </div>
+          {/* 2. Compact Workspace Quick-Links Strip */}
+          <div className={styles.quickStrip}>
+            <Link href="/dashboard/jobs" className={styles.quickLink}>
+              <span>Work Orders</span>
+              <strong>{activeJobsCount} active</strong>
+            </Link>
+            <Link href="/dashboard/jobs" className={styles.quickLink}>
+              <span>Waiting on Parts</span>
+              <strong>{waitingPartsJobs.length} blocked</strong>
+            </Link>
+            <Link href="/dashboard/jobs" className={styles.quickLink}>
+              <span>Ready to Invoice</span>
+              <strong>{readyToInvoiceJobs.length}</strong>
+            </Link>
+            <Link href="/dashboard/invoices" className={styles.quickLink}>
+              <span>Unpaid Invoices</span>
+              <strong>{unbilledInvoices.length}</strong>
+            </Link>
+            <Link href="/dashboard/parts" className={styles.quickLink}>
+              <span>Parts Inventory</span>
+              <strong>{lowStockParts.length > 0 ? `${lowStockParts.length} low` : `${parts.length} SKUs`}</strong>
+            </Link>
           </div>
 
-          {/* 3. Main Command Center Grid: Kanban Board + Right Tech Feed */}
+          {/* 3. Main Command Center Grid: Repair Orders + Floor & Activity */}
           <div className={styles.mainGrid}>
             {/* Left / Center: Job Command Board */}
             <div className={styles.jobBoardContainer}>
@@ -513,44 +310,54 @@ export default function DashboardPage() {
 
                         <div className={styles.statusPillGroup}>
                           {(job.status === 'repairing' || job.status === 'diagnosing') && (
-                            <span className={styles.statusInProgress}>🔵 In Progress</span>
+                            <span className={styles.statusInProgress}>
+                              <span className={styles.dotBlue} /> In Progress
+                            </span>
                           )}
                           {job.status === 'waiting_parts' && (
-                            <span className={styles.statusWaiting}>🟠 Waiting Parts</span>
+                            <span className={styles.statusWaiting}>
+                              <span className={styles.dotAmber} /> Waiting Parts
+                            </span>
                           )}
                           {(job.status === 'ready_invoice' || job.status === 'ready_to_invoice') && (
-                            <span className={styles.statusReady}>🟢 Ready to Invoice</span>
+                            <span className={styles.statusReady}>
+                              <span className={styles.dotGreen} /> Ready to Invoice
+                            </span>
                           )}
                           {job.status === 'new' && (
-                            <span className={styles.statusWaiting}>⚪ New</span>
+                            <span className={styles.statusNeutral}>
+                              <span className={styles.dotGray} /> New
+                            </span>
                           )}
                           <span className={styles.marginTag}>
-                            Margin: <strong>{job.margin}</strong>
+                            Margin <strong>{job.margin}</strong>
                           </span>
                         </div>
                       </div>
 
                       <div className={styles.customerRow}>
-                        <span className={styles.customerName}>Fleet: {job.customer}</span>
+                        <span className={styles.customerName}>{job.customer}</span>
                         <span className={styles.issueText}>{job.issue}</span>
                       </div>
 
                       <div className={styles.jobFooter}>
                         <div className={styles.techBadge}>
-                          <User size={14} />
-                          <span>Tech: {job.tech}</span>
-                          <span className={styles.timerBadge}>⏱️ {job.timer}</span>
+                          <User size={13} />
+                          <span>{job.tech}</span>
+                          <span className={styles.timerBadge}>
+                            <Clock size={12} /> {job.timer}
+                          </span>
                         </div>
 
                         <div className={styles.partsBadge}>
-                          <Package size={14} />
+                          <Package size={13} />
                           <span>{job.partsStatus}</span>
                         </div>
 
                         <div className={styles.jobAction}>
-                          <span className={styles.laborCost}>Billed: {job.billedLabor}</span>
+                          <span className={styles.laborCost}>{job.billedLabor}</span>
                           <Link href={`/dashboard/jobs/${job.id}`} className={styles.cardActionBtn} style={{ textDecoration: 'none' }}>
-                            View RO <ChevronRight size={14} />
+                            Open <ChevronRight size={13} />
                           </Link>
                         </div>
                       </div>

@@ -393,11 +393,83 @@
 }
 
 .liveDot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #16A34A;
-  box-shadow: 0 0 8px #16A34A;
+}
+
+.syncStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* Compact Workspace Quick-Links Strip */
+.quickStrip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: #FFFFFF;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.quickLink {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 16px;
+  border-right: 1px solid var(--color-border);
+  text-decoration: none;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.quickLink:last-child {
+  border-right: none;
+}
+
+.quickLink:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.quickLink strong {
+  color: var(--color-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dotBlue, .dotAmber, .dotGreen, .dotGray {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.dotBlue { background: #2563FF; }
+.dotAmber { background: #D97706; }
+.dotGreen { background: #16A34A; }
+.dotGray { background: #94A3B8; }
+
+.statusNeutral {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
 }
 
 /* KPI Strip — Unified Hairline Bar (De-cardified) */
@@ -1069,6 +1141,18 @@
 
   .pageContent {
     padding: var(--space-md);
+  }
+
+  .quickStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quickLink {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .quickLink:nth-child(2n) {
+    border-right: none;
   }
 
   .kpiGrid {
