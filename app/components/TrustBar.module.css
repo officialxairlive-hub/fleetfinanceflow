@@ -1,113 +1,94 @@
 .section {
-  padding: 3rem 0;
-  background-color: var(--color-white);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--console-paper-3);
+  border-top: 1px solid var(--console-rule);
+  border-bottom: 1px solid var(--console-rule);
+  padding: 28px 24px;
 }
 
 .container {
+  max-width: 1200px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 2rem;
+  gap: 18px;
 }
 
 .label {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--color-text-tertiary);
-  text-transform: uppercase;
-  text-align: center;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--console-muted);
   margin: 0;
 }
 
-.logoGrid {
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid var(--console-rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--console-paper);
+}
+
+.item {
+  padding: 16px 18px;
+  border-right: 1px solid var(--console-rule);
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 3rem;
-  width: 100%;
+  flex-direction: column;
+  gap: 3px;
+  transition: background-color 0.15s ease;
 }
 
-.logoItem {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  filter: grayscale(100%) opacity(0.6);
-  transition: all 0.3s ease;
-  cursor: default;
+.item:last-child {
+  border-right: none;
 }
 
-.logoItem:hover {
-  filter: grayscale(0%) opacity(1);
+.item:hover {
+  background: var(--console-paper-2);
 }
 
-.logoText {
-  font-family: var(--font-heading);
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: var(--brand-color, var(--color-text-primary));
+.name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--console-ink);
 }
 
-/* Specific styling overrides for certain names to make them look more like logos */
-.logoItem:nth-child(2) .logoText {
-  /* Stripe */
-  font-weight: 700;
-}
-.logoItem:nth-child(3) .logoText {
-  /* CARFAX */
-  font-style: italic;
-  font-weight: 900;
-}
-.logoItem:nth-child(4) .logoText {
-  /* Nexpart */
-  font-weight: 600;
-  text-transform: lowercase;
-}
-.logoItem:nth-child(5) .logoText {
-  /* MOTOR */
-  font-weight: 900;
-  letter-spacing: 0;
-  text-transform: uppercase;
+.role {
+  font-size: 12.5px;
+  color: var(--console-muted);
 }
 
-@media (min-width: 768px) {
-  .section {
-    padding: 4rem 0;
+@media (max-width: 820px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  
-  .logoGrid {
-    gap: 5rem;
+
+  .item {
+    border-bottom: 1px solid var(--console-rule);
   }
-  
-  .logoText {
-    font-size: 1.75rem;
+
+  .item:nth-child(2n) {
+    border-right: none;
   }
 }
 
-@media (max-width: 640px) {
-  .section {
-    padding: 2.25rem 0;
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: 1fr;
   }
 
-  .container {
-    gap: 1.25rem;
+  .item {
+    border-right: none;
   }
 
-  .label {
-    font-size: 11px;
-    padding: 0 0.5rem;
-    line-height: 1.4;
+  .item:last-child {
+    border-bottom: none;
   }
+}
 
-  .logoGrid {
-    gap: 1.25rem 2rem;
-  }
-
-  .logoText {
-    font-size: 1.25rem;
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    transition: none;
   }
 }

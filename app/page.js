@@ -5,6 +5,7 @@ import TrustBar from "./components/TrustBar";
 import ProblemSolution from "./components/ProblemSolution";
 import InteractiveShowcase from "./components/InteractiveShowcase";
 import Features from "./components/Features";
+import ROICalculator from "./components/ROICalculator";
 import Testimonials from "./components/Testimonials";
 import FAQ from "./components/FAQ";
 import CTABanner from "./components/CTABanner";
@@ -20,6 +21,7 @@ export default function Home() {
       <ProblemSolution />
       <InteractiveShowcase />
       <Features />
+      <ROICalculator />
       <Testimonials />
       <FAQ />
       <CTABanner />

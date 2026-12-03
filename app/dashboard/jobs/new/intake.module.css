@@ -218,7 +218,7 @@
   border: 1px solid var(--color-border); background: var(--color-white);
   color: var(--color-text-secondary); border-radius: 999px;
   padding: 6px 14px; font-size: 12.5px; font-weight: 500;
-  cursor: pointer; font-family: inherit; transition: all .12s;
+  cursor: pointer; font-family: inherit; transition: background-color .12s, border-color .12s, color .12s, box-shadow .12s, transform .12s, opacity .12s;
 }
 .typeChip:hover { border-color: var(--color-border-strong); }
 .typeChipOn { background: var(--color-primary); border-color: var(--color-primary); color: #fff; font-weight: 600; }

@@ -7,53 +7,48 @@ import styles from './Footer.module.css';
 export default function Footer() {
   return (
     <footer className={styles.footer}>
-      <div className={`container ${styles.container}`}>
+      <div className={styles.container}>
         <div className={styles.topSection}>
           <div className={styles.brandColumn}>
-            <Logo showText={true} size="small" />
-            <p className={styles.tagline}>Built for shops that run on grit.</p>
-            <div className={styles.socialRow}>
-              <Link href="#" className={styles.socialLink}>Twitter</Link>
-              <Link href="#" className={styles.socialLink}>LinkedIn</Link>
-              <Link href="#" className={styles.socialLink}>YouTube</Link>
-            </div>
+            <Link href="/" style={{ textDecoration: 'none' }}>
+              <Logo showText={true} size="small" inverted={true} />
+            </Link>
+            <p className={styles.tagline}>Built for heavy-duty shops that run on grit.</p>
           </div>
 
           <div className={styles.linksColumn}>
             <h3 className={styles.columnTitle}>Product</h3>
             <ul className={styles.linkList}>
-              <li><Link href="#" className={styles.link}>Features</Link></li>
-              <li><Link href="#" className={styles.link}>How It Works</Link></li>
-              <li><Link href="#" className={styles.link}>Pricing</Link></li>
-              <li><Link href="#" className={styles.link}>Integrations</Link></li>
-              <li><Link href="#" className={styles.link}>Mobile App</Link></li>
+              <li><Link href="#how-it-works" className={styles.link}>Profit leak protection</Link></li>
+              <li><Link href="#features" className={styles.link}>Three perspectives</Link></li>
+              <li><Link href="#capabilities" className={styles.link}>Platform capabilities</Link></li>
+              <li><Link href="#roi" className={styles.link}>ROI calculator</Link></li>
             </ul>
           </div>
 
           <div className={styles.linksColumn}>
-            <h3 className={styles.columnTitle}>Company</h3>
+            <h3 className={styles.columnTitle}>Workspace</h3>
             <ul className={styles.linkList}>
-              <li><Link href="#" className={styles.link}>About</Link></li>
-              <li><Link href="#" className={styles.link}>Blog</Link></li>
-              <li><Link href="#" className={styles.link}>Careers</Link></li>
-              <li><Link href="#" className={styles.link}>Contact</Link></li>
-              <li><Link href="#" className={styles.link}>Partners</Link></li>
+              <li><Link href="/dashboard" className={styles.link}>Owner dashboard</Link></li>
+              <li><Link href="/bay" className={styles.link}>Interactive bay tablet</Link></li>
+              <li><Link href="/portal" className={styles.link}>Fleet customer portal</Link></li>
+              <li><Link href="/login" className={styles.link}>Sign in</Link></li>
             </ul>
           </div>
 
           <div className={styles.linksColumn}>
-            <h3 className={styles.columnTitle}>Legal</h3>
+            <h3 className={styles.columnTitle}>Get started</h3>
             <ul className={styles.linkList}>
-              <li><Link href="#" className={styles.link}>Privacy Policy</Link></li>
-              <li><Link href="#" className={styles.link}>Terms of Service</Link></li>
-              <li><Link href="#" className={styles.link}>Cookie Policy</Link></li>
-              <li><Link href="#" className={styles.link}>Security</Link></li>
+              <li><Link href="/signup" className={styles.link}>Start 14-day free trial</Link></li>
+              <li><Link href="#testimonials" className={styles.link}>Shop floor reviews</Link></li>
+              <li><Link href="#faq" className={styles.link}>Common questions</Link></li>
+              <li><a href="mailto:support@fleetfinanceflow.com" className={styles.link}>Contact support</a></li>
             </ul>
           </div>
         </div>
 
         <div className={styles.bottomBar}>
-          <p className={styles.copyright}>© 2025 Fleet Finance Flow. All rights reserved.</p>
+          <p className={styles.copyright}>© {new Date().getFullYear()} Fleet Finance Flow. All rights reserved.</p>
           <p className={styles.credit}>Made for the shop floor.</p>
         </div>
       </div>

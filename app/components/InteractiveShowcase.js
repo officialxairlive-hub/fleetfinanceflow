@@ -1,151 +1,165 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { Building2, Wrench, Smartphone, Check, ArrowRight, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { Building2, Wrench, Smartphone, Check, ArrowRight } from 'lucide-react';
 import styles from './InteractiveShowcase.module.css';
 
-const perspectives = [
+const PERSPECTIVES = [
   {
     id: 'owner',
-    role: '1. Shop Owner (Office)',
+    role: '1. Shop owner (office)',
     icon: Building2,
-    badge: 'Live Profit & Dispatch',
-    headline: 'Real-Time Bay Profitability & Automatic QuickBooks Sync',
-    bullet1: 'Track live gross profit and labor efficiency by bay while jobs are open',
-    bullet2: 'See exact tech floor time vs. billed flat-rate hours with zero leakage',
-    bullet3: '1-click convert approved work orders to final invoices without double entry',
+    tag: 'Live profit & dispatch',
+    headline: 'Real-time bay profitability and automatic QuickBooks sync',
+    points: [
+      'Track live gross profit and labor efficiency by bay while jobs are open',
+      'See exact tech floor time vs. billed flat-rate hours with zero leakage',
+      'Convert approved work orders to final invoices without double entry',
+    ],
     statNumber: '68.4%',
     statLabel: 'Average gross margin locked',
-    image: '/images/dashboard-light.jpg'
+    image: '/images/dashboard-light.jpg',
+    caption: 'Owner console tracking live repair order margins and receivables',
   },
   {
     id: 'mechanic',
-    role: '2. Lead Mechanic (Bay)',
+    role: '2. Lead mechanic (bay)',
     icon: Wrench,
-    badge: 'Floor Time & Parts',
-    headline: '2-Tap Bay Tablet Time Tracking & Direct Parts Requests',
-    bullet1: 'Clock into repair orders right at the truck bumper without walking to front desk',
-    bullet2: 'Request parts from inventory with automated matrix markup rules applied',
-    bullet3: 'Attach digital DOT & CVSE inspection photos directly to the work order',
+    tag: 'Floor time & parts',
+    headline: '2-tap bay tablet time tracking and direct parts requests',
+    points: [
+      'Clock into repair orders right at the truck bumper without walking to front desk',
+      'Request parts from inventory with automated matrix markup rules applied',
+      'Attach digital DOT and CVSE inspection photos directly to the work order',
+    ],
     statNumber: '96.2%',
     statLabel: 'Billed labor recovery rate',
-    image: '/images/bay-tablet.jpg'
+    image: '/images/bay-tablet.jpg',
+    caption: 'Bay tablet view built for gloved hands on the shop floor',
   },
   {
     id: 'customer',
-    role: '3. Fleet Customer (Mobile)',
+    role: '3. Fleet customer (mobile)',
     icon: Smartphone,
-    badge: 'SMS Sign-Off & Pay',
-    headline: 'Instant Mobile Estimate Approvals & Transparent Invoicing',
-    bullet1: 'Send clean SMS links with transparent labor and parts breakdowns',
-    bullet2: 'Customer reviews inspection photos and signs with their finger in 2 minutes',
-    bullet3: 'Accept credit card, debit, EFT or ACH payments with zero phone tag',
-    statNumber: '< 3 Min',
+    tag: 'SMS sign-off & pay',
+    headline: 'Instant mobile estimate approvals and transparent invoicing',
+    points: [
+      'Send clean SMS links with transparent labor and parts breakdowns',
+      'Customer reviews inspection photos and signs with their finger in minutes',
+      'Accept credit card, debit, EFT or ACH payments with zero phone tag',
+    ],
+    statNumber: '3.2 min',
     statLabel: 'Average digital sign-off turnaround',
-    image: '/images/office-setup.jpg'
-  }
+    image: '/images/office-setup.jpg',
+    caption: 'Fleet dispatcher reviewing estimates and approving repairs online',
+  },
 ];
 
 export default function InteractiveShowcase() {
-  const [activeTab, setActiveTab] = useState(perspectives[0].id);
-  const current = perspectives.find(p => p.id === activeTab) || perspectives[0];
+  const [activeTab, setActiveTab] = useState(PERSPECTIVES[0].id);
+  const shouldReduceMotion = useReducedMotion();
+  const current = PERSPECTIVES.find((p) => p.id === activeTab) || PERSPECTIVES[0];
 
   return (
-    <section className={`section ${styles.showcaseSection}`} id="features">
-      <div className="container">
-        
-        <div className="section-header">
-          <span className="section-label">LIVE PRODUCT PREVIEW</span>
-          <h2 className="section-title">One Connected System. Zero Wasted Steps.</h2>
-          <p className="section-subtitle">
-            Switch between the three views to see how Fleet Finance Flow connects the office, the garage floor, and your fleet customers.
+    <section className={styles.section} id="features" aria-labelledby="showcase-heading">
+      <div className={styles.container}>
+        <div className={styles.header}>
+          <p className={styles.sectionTag}>Live product preview</p>
+          <h2 id="showcase-heading" className={styles.title}>
+            One connected system. Zero wasted steps.
+          </h2>
+          <p className={styles.subtitle}>
+            Switch between the three views to see how Fleet Finance Flow connects the office, the
+            garage floor, and your fleet customers.
           </p>
         </div>
 
-        {/* 3 Perspective Switcher Tabs */}
-        <div className={styles.tabBar}>
-          {perspectives.map((p) => {
-            const Icon = p.icon;
-            const isActive = activeTab === p.id;
-            return (
-              <button
-                key={p.id}
-                onClick={() => setActiveTab(p.id)}
-                className={`${styles.tabBtn} ${isActive ? styles.tabBtnActive : ''}`}
-              >
-                <Icon size={16} />
-                <span>{p.role}</span>
-              </button>
-            );
-          })}
+        <div className={styles.tablistWrap}>
+          <div className={styles.tablist} role="tablist" aria-label="Product perspective views">
+            {PERSPECTIVES.map((p) => {
+              const Icon = p.icon;
+              const isSelected = p.id === activeTab;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="tab"
+                  id={`perspective-tab-${p.id}`}
+                  aria-selected={isSelected}
+                  className={styles.tabBtn}
+                  onClick={() => setActiveTab(p.id)}
+                >
+                  <Icon size={16} strokeWidth={1.5} />
+                  <span>{p.role}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Active Perspective Showcase Card */}
-        <div className={styles.contentCard}>
+        <div className={styles.panelFrame}>
           <AnimatePresence mode="wait">
             <motion.div
               key={current.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25 }}
+              role="tabpanel"
+              aria-labelledby={`perspective-tab-${current.id}`}
+              tabIndex={0}
               className={styles.grid}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             >
-              {/* Left Details */}
               <div className={styles.detailsCol}>
-                <span className={styles.viewBadge}>{current.badge}</span>
+                <span className={styles.viewTag}>{current.tag}</span>
                 <h3 className={styles.viewHeadline}>{current.headline}</h3>
-                
+
                 <ul className={styles.pointsList}>
-                  <li className={styles.pointItem}>
-                    <Check size={14} className={styles.checkIcon} />
-                    <span>{current.bullet1}</span>
-                  </li>
-                  <li className={styles.pointItem}>
-                    <Check size={14} className={styles.checkIcon} />
-                    <span>{current.bullet2}</span>
-                  </li>
-                  <li className={styles.pointItem}>
-                    <Check size={14} className={styles.checkIcon} />
-                    <span>{current.bullet3}</span>
-                  </li>
+                  {current.points.map((pt) => (
+                    <li key={pt} className={styles.pointItem}>
+                      <Check size={15} strokeWidth={1.75} className={styles.checkIcon} />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
                 </ul>
 
-                <div className={styles.statBox}>
-                  <div className={styles.statNumber}>{current.statNumber}</div>
-                  <div className={styles.statLabel}>{current.statLabel}</div>
+                <div className={styles.readingRow}>
+                  <span className={styles.readingValue}>{current.statNumber}</span>
+                  <span className={styles.readingLabel}>{current.statLabel}</span>
                 </div>
 
                 <div className={styles.ctaRow}>
-                  <a href="/signup" className="btn btn-primary">
-                    Start 14-Day Free Trial
-                    <ArrowRight size={14} />
-                  </a>
-                  <a href="/bay" className="btn btn-outline">
-                    Launch Interactive Bay
-                  </a>
+                  <Link href="/signup" className={styles.primaryCta}>
+                    <span>Start 14-day free trial</span>
+                    <ArrowRight size={15} />
+                  </Link>
+                  <Link href="/bay" className={styles.secondaryCta}>
+                    Launch interactive bay
+                  </Link>
                 </div>
               </div>
 
-              {/* Right Image */}
-              <div className={styles.imageCol}>
-                <div className={styles.screenFrame}>
-                  <Image
-                    src={current.image}
-                    alt={current.headline}
-                    width={640}
-                    height={400}
-                    className={styles.screenImage}
-                    priority
-                  />
-                </div>
+              <div className={styles.mediaCol}>
+                <figure className={styles.figure}>
+                  <div className={styles.imageFrame}>
+                    <Image
+                      src={current.image}
+                      alt={current.headline}
+                      width={720}
+                      height={460}
+                      className={styles.screenImage}
+                      priority
+                    />
+                  </div>
+                  <figcaption className={styles.figcaption}>{current.caption}</figcaption>
+                </figure>
               </div>
             </motion.div>
           </AnimatePresence>
         </div>
-
       </div>
     </section>
   );

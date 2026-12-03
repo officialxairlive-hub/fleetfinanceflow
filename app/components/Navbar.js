@@ -8,10 +8,11 @@ import Logo from './Logo';
 import styles from './Navbar.module.css';
 
 const navItems = [
-  { label: 'Features', href: '#features' },
-  { label: 'How It Works', href: '#how-it-works' },
-  { label: 'Testimonials', href: '#testimonials' },
-  { label: 'FAQ', href: '#faq' },
+  { label: 'Profit leaks', href: '#how-it-works' },
+  { label: 'Product', href: '#features' },
+  { label: 'Capabilities', href: '#capabilities' },
+  { label: 'ROI', href: '#roi' },
+  { label: 'Questions', href: '#faq' },
 ];
 
 const Navbar = () => {

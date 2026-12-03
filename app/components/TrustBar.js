@@ -1,28 +1,25 @@
 'use client';
 
-import React from 'react';
 import styles from './TrustBar.module.css';
 
-const integrations = [
-  { name: 'QuickBooks', color: '#2CA01C' },
-  { name: 'Stripe', color: '#635BFF' },
-  { name: 'CARFAX', color: '#00629A' },
-  { name: 'Nexpart', color: '#D2232A' },
-  { name: 'MOTOR', color: '#E1261C' },
+const INTEGRATIONS = [
+  { name: 'QuickBooks', role: '2-way ledger sync' },
+  { name: 'Stripe', role: 'Direct CAD payouts' },
+  { name: 'CARFAX', role: 'VIN & service history' },
+  { name: 'Nexpart', role: 'Live parts ordering' },
+  { name: 'MOTOR', role: 'Heavy-duty labor times' },
 ];
 
 export default function TrustBar() {
   return (
-    <section className={styles.section}>
-      <div className={`container ${styles.container}`}>
-        <p className={styles.label}>SEAMLESSLY CONNECTS WITH THE TOOLS YOU ALREADY USE</p>
-        
-        <div className={styles.logoGrid}>
-          {integrations.map((item, idx) => (
-            <div key={idx} className={styles.logoItem}>
-              <span className={styles.logoText} style={{ '--brand-color': item.color }}>
-                {item.name}
-              </span>
+    <section className={styles.section} aria-label="Connected shop integrations">
+      <div className={styles.container}>
+        <p className={styles.label}>Connects with the shop tools you already run</p>
+        <div className={styles.grid}>
+          {INTEGRATIONS.map((item) => (
+            <div key={item.name} className={styles.item}>
+              <span className={styles.name}>{item.name}</span>
+              <span className={styles.role}>{item.role}</span>
             </div>
           ))}
         </div>
