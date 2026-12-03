@@ -40,7 +40,7 @@
   background-image: var(--fw-grain-svg);
 }
 
-/* Soft Drifting Clouds */
+/* Soft Drifting 2D Clouds */
 .cloudStage {
   position: absolute;
   inset: 0;
@@ -56,64 +56,86 @@
 }
 
 .cloudOne {
-  top: 24px;
-  left: 4%;
+  top: 18px;
+  left: 6%;
   width: 340px;
-  opacity: 0.78;
+  opacity: 0.92;
 }
 
 .cloudTwo {
-  top: 64px;
-  right: 8%;
+  top: 58px;
+  left: 64%;
   width: 300px;
-  opacity: 0.68;
+  opacity: 0.85;
 }
 
 .cloudThree {
-  top: 160px;
-  left: 38%;
+  top: 132px;
+  left: 36%;
   width: 240px;
-  opacity: 0.56;
+  opacity: 0.76;
+}
+
+.cloudFour {
+  top: 26px;
+  left: 80%;
+  width: 220px;
+  opacity: 0.74;
+}
+
+.cloudFive {
+  top: 176px;
+  left: 14%;
+  width: 260px;
+  opacity: 0.7;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .cloudItem {
+    left: 0;
+  }
+
   .cloudOne {
-    animation: cloudDriftA 26s ease-in-out infinite alternate;
+    animation: cloudGlideLeftToRight 78s linear infinite;
+    animation-delay: -18s;
   }
 
   .cloudTwo {
-    animation: cloudDriftB 22s ease-in-out infinite alternate;
+    animation: cloudGlideRightToLeft 66s linear infinite;
+    animation-delay: -26s;
   }
 
   .cloudThree {
-    animation: cloudDriftC 30s ease-in-out infinite alternate;
+    animation: cloudGlideLeftToRight 94s linear infinite;
+    animation-delay: -52s;
+  }
+
+  .cloudFour {
+    animation: cloudGlideRightToLeft 84s linear infinite;
+    animation-delay: -60s;
+  }
+
+  .cloudFive {
+    animation: cloudGlideLeftToRight 108s linear infinite;
+    animation-delay: -34s;
   }
 }
 
-@keyframes cloudDriftA {
+@keyframes cloudGlideLeftToRight {
   0% {
-    transform: translate3d(-24px, 0, 0);
+    transform: translate(-400px, 0);
   }
   100% {
-    transform: translate3d(48px, 6px, 0);
+    transform: translate(calc(100vw + 120px), 0);
   }
 }
 
-@keyframes cloudDriftB {
+@keyframes cloudGlideRightToLeft {
   0% {
-    transform: translate3d(32px, 4px, 0);
+    transform: translate(calc(100vw + 120px), 0);
   }
   100% {
-    transform: translate3d(-44px, -6px, 0);
-  }
-}
-
-@keyframes cloudDriftC {
-  0% {
-    transform: translate3d(-32px, -4px, 0);
-  }
-  100% {
-    transform: translate3d(36px, 8px, 0);
+    transform: translate(-400px, 0);
   }
 }
 

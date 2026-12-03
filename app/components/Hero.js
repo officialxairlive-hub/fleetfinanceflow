@@ -39,6 +39,34 @@ const LABELS = [
   },
 ];
 
+const CLOUDS = [
+  {
+    className: styles.cloudOne,
+    viewBox: '0 0 360 120',
+    d: 'M44 96 H312 C334 96 348 80 348 62 C348 44 333 30 314 30 C306 14 288 4 268 4 C244 4 224 18 216 36 C204 26 188 20 170 20 C142 20 118 38 112 62 C98 54 78 54 64 62 C44 62 28 76 28 90 C28 94 34 96 44 96 Z',
+  },
+  {
+    className: styles.cloudTwo,
+    viewBox: '0 0 320 110',
+    d: 'M36 88 H282 C300 88 312 76 312 60 C312 44 298 32 280 32 C270 14 248 4 226 4 C202 4 180 18 172 38 C158 28 138 24 120 28 C98 32 82 48 78 66 C52 64 24 72 24 84 C24 86 28 88 36 88 Z',
+  },
+  {
+    className: styles.cloudThree,
+    viewBox: '0 0 280 96',
+    d: 'M28 76 H248 C262 76 272 66 272 52 C272 40 260 30 246 30 C236 16 218 8 198 8 C176 8 156 20 148 36 C134 26 114 24 98 30 C82 36 72 48 68 58 C46 58 20 64 20 72 C20 74 24 76 28 76 Z',
+  },
+  {
+    className: styles.cloudFour,
+    viewBox: '0 0 320 110',
+    d: 'M36 88 H282 C300 88 312 76 312 60 C312 44 298 32 280 32 C270 14 248 4 226 4 C202 4 180 18 172 38 C158 28 138 24 120 28 C98 32 82 48 78 66 C52 64 24 72 24 84 C24 86 28 88 36 88 Z',
+  },
+  {
+    className: styles.cloudFive,
+    viewBox: '0 0 280 96',
+    d: 'M28 76 H248 C262 76 272 66 272 52 C272 40 260 30 246 30 C236 16 218 8 198 8 C176 8 156 20 148 36 C134 26 114 24 98 30 C82 36 72 48 68 58 C46 58 20 64 20 72 C20 74 24 76 28 76 Z',
+  },
+];
+
 export default function Hero() {
   const reduced = useReducedMotion();
   const [activeId, setActiveId] = useState('brakes');
@@ -47,28 +75,23 @@ export default function Hero() {
     <section className={styles.hero} aria-labelledby="hero-heading">
       <div className={styles.grainLayer} aria-hidden="true" />
 
-      {/* Soft Drifting Cloud Layer */}
+      {/* Soft Drifting 2D Cloud Layer */}
       <div className={styles.cloudStage} aria-hidden="true">
-        <svg className={`${styles.cloudItem} ${styles.cloudOne}`} viewBox="0 0 360 120" fill="none">
-          <path
-            d="M44 96 H312 C334 96 348 80 348 62 C348 44 333 30 314 30 C306 14 288 4 268 4 C244 4 224 18 216 36 C204 26 188 20 170 20 C142 20 118 38 112 62 C98 54 78 54 64 62 C44 62 28 76 28 90 C28 94 34 96 44 96 Z"
-            fill="currentColor"
-          />
-        </svg>
-
-        <svg className={`${styles.cloudItem} ${styles.cloudTwo}`} viewBox="0 0 320 110" fill="none">
-          <path
-            d="M36 88 H282 C300 88 312 76 312 60 C312 44 298 32 280 32 C270 14 248 4 226 4 C202 4 180 18 172 38 C158 28 138 24 120 28 C98 32 82 48 78 66 C52 64 24 72 24 84 C24 86 28 88 36 88 Z"
-            fill="currentColor"
-          />
-        </svg>
-
-        <svg className={`${styles.cloudItem} ${styles.cloudThree}`} viewBox="0 0 280 96" fill="none">
-          <path
-            d="M28 76 H248 C262 76 272 66 272 52 C272 40 260 30 246 30 C236 16 218 8 198 8 C176 8 156 20 148 36 C134 26 114 24 98 30 C82 36 72 48 68 58 C46 58 20 64 20 72 C20 74 24 76 28 76 Z"
-            fill="currentColor"
-          />
-        </svg>
+        {CLOUDS.map((cloud, idx) => (
+          <svg
+            key={idx}
+            className={`${styles.cloudItem} ${cloud.className}`}
+            viewBox={cloud.viewBox}
+            fill="none"
+          >
+            <path
+              d={cloud.d}
+              fill="currentColor"
+              stroke="rgba(29, 78, 216, 0.12)"
+              strokeWidth="1.5"
+            />
+          </svg>
+        ))}
       </div>
 
       {/* Flowing Cobalt Blue Liquid Wave Texture */}
