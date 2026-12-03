@@ -3,37 +3,37 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion } from 'motion/react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import styles from './ROICalculator.module.css';
 
 const EXPO = [0.16, 1, 0.3, 1];
 
 const PRESETS = [
-  { id: 'indie', label: '4-Tech Bay', techs: 4, rate: 135, ros: 70 },
-  { id: 'fleet', label: '8-Tech Fleet', techs: 8, rate: 145, ros: 120 },
-  { id: 'multi', label: '18-Tech Multi-Shop', techs: 18, rate: 155, ros: 260 },
+  { id: 'indie', label: '4 bays', techs: 4, rate: 135, ros: 70 },
+  { id: 'fleet', label: '8 bays', techs: 8, rate: 145, ros: 120 },
+  { id: 'multi', label: '18 bays', techs: 18, rate: 155, ros: 260 },
 ];
 
-function RollingCurrency({ value }) {
+function LedgerMoney({ value }) {
   const reduced = useReducedMotion();
   const mv = useMotionValue(value);
-  const [display, setDisplay] = useState(() => `$${Math.round(value).toLocaleString()}`);
+  const [text, setText] = useState(() => `$${Math.round(value).toLocaleString()}`);
 
   useMotionValueEvent(mv, 'change', (latest) => {
-    setDisplay(`$${Math.round(latest).toLocaleString()}`);
+    setText(`$${Math.round(latest).toLocaleString()}`);
   });
 
   useEffect(() => {
     if (reduced) {
       mv.set(value);
-      setDisplay(`$${Math.round(value).toLocaleString()}`);
+      setText(`$${Math.round(value).toLocaleString()}`);
       return;
     }
-    const ctrl = animate(mv, value, { duration: 0.55, ease: EXPO });
+    const ctrl = animate(mv, value, { duration: 0.45, ease: EXPO });
     return () => ctrl.stop();
   }, [value, reduced, mv]);
 
-  return <span>{display}</span>;
+  return <span>{text}</span>;
 }
 
 export default function ROICalculator() {
@@ -47,56 +47,60 @@ export default function ROICalculator() {
   const totalMonthlyRecovered = lostLaborMonthly + lostPartsMonthly;
   const totalAnnualRecovered = totalMonthlyRecovered * 12;
   const hoursSavedMonthly = Math.round(techs * 14);
-  const laborSharePct = Math.round((lostLaborMonthly / Math.max(1, totalMonthlyRecovered)) * 100);
 
   const activePreset = PRESETS.find(
     (p) => p.techs === techs && p.rate === laborRate && p.ros === monthlyROs
   )?.id;
 
   return (
-    <section id="roi" className={styles.section}>
+    <section id="margin-ledger" className={styles.section} aria-labelledby="ledger-heading">
+      <div className={styles.grainLayer} aria-hidden="true" />
+
       <div className={styles.container}>
         <motion.div
-          className={styles.header}
-          initial={reduced ? false : { opacity: 0, y: 16 }}
+          className={styles.headerRow}
+          initial={reduced ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5, ease: EXPO }}
         >
-          <p className={styles.sectionTag}>Profit recovery calculator</p>
-          <h2 className={styles.title}>See how much profit your shop is leaking</h2>
-          <p className={styles.subtitle}>
-            Adjust your floor size, shop labor rate, and monthly repair volume to model the exact
-            revenue recovered by locking bay hours and parts matrix pricing.
-          </p>
-        </motion.div>
+          <h2 id="ledger-heading" className={styles.title}>
+            See what unbilled hours cost your shop
+          </h2>
 
-        <div className={styles.presetsBar}>
-          <span className={styles.presetLabel}>Quick presets:</span>
-          <div className={styles.presetBtns}>
+          <div className={styles.presets} role="group" aria-label="Shop size presets">
             {PRESETS.map((p) => (
               <button
                 key={p.id}
                 type="button"
+                aria-pressed={activePreset === p.id}
                 onClick={() => {
                   setTechs(p.techs);
                   setLaborRate(p.rate);
                   setMonthlyROs(p.ros);
                 }}
-                className={`${styles.presetBtn} ${activePreset === p.id ? styles.presetBtnActive : ''}`}
+                className={styles.presetBtn}
               >
                 {p.label}
               </button>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         <div className={styles.workbench}>
-          <div className={styles.controlsCol}>
-            <div className={styles.sliderGroup}>
-              <div className={styles.sliderHeader}>
-                <label htmlFor="techs-slider" className={styles.sliderLabel}>Technicians on the floor</label>
-                <span className={styles.sliderValue}>{techs} techs</span>
+          <motion.div
+            className={styles.controlsPlate}
+            initial={reduced ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.52, delay: 0.06, ease: EXPO }}
+          >
+            <div className={styles.sliderBlock}>
+              <div className={styles.sliderTop}>
+                <label htmlFor="techs-slider" className={styles.sliderLabel}>
+                  Technicians on the floor
+                </label>
+                <span className={styles.sliderReadout}>{techs} techs</span>
               </div>
               <input
                 id="techs-slider"
@@ -105,19 +109,16 @@ export default function ROICalculator() {
                 max="40"
                 value={techs}
                 onChange={(e) => setTechs(Number(e.target.value))}
-                className={styles.sliderInput}
+                className={styles.caliperSlider}
               />
-              <div className={styles.sliderTicks}>
-                <span>1 tech</span>
-                <span>20 techs</span>
-                <span>40 techs</span>
-              </div>
             </div>
 
-            <div className={styles.sliderGroup}>
-              <div className={styles.sliderHeader}>
-                <label htmlFor="labor-slider" className={styles.sliderLabel}>Shop labor rate (CAD)</label>
-                <span className={styles.sliderValue}>${laborRate}/hr</span>
+            <div className={styles.sliderBlock}>
+              <div className={styles.sliderTop}>
+                <label htmlFor="labor-slider" className={styles.sliderLabel}>
+                  Shop labor rate
+                </label>
+                <span className={styles.sliderReadout}>${laborRate}/hr</span>
               </div>
               <input
                 id="labor-slider"
@@ -127,19 +128,16 @@ export default function ROICalculator() {
                 step="5"
                 value={laborRate}
                 onChange={(e) => setLaborRate(Number(e.target.value))}
-                className={styles.sliderInput}
+                className={styles.caliperSlider}
               />
-              <div className={styles.sliderTicks}>
-                <span>$80/hr</span>
-                <span>$165/hr</span>
-                <span>$250/hr</span>
-              </div>
             </div>
 
-            <div className={styles.sliderGroup}>
-              <div className={styles.sliderHeader}>
-                <label htmlFor="ros-slider" className={styles.sliderLabel}>Monthly repair orders</label>
-                <span className={styles.sliderValue}>{monthlyROs} ROs</span>
+            <div className={styles.sliderBlock}>
+              <div className={styles.sliderTop}>
+                <label htmlFor="ros-slider" className={styles.sliderLabel}>
+                  Monthly repair orders
+                </label>
+                <span className={styles.sliderReadout}>{monthlyROs} ROs</span>
               </div>
               <input
                 id="ros-slider"
@@ -149,55 +147,45 @@ export default function ROICalculator() {
                 step="10"
                 value={monthlyROs}
                 onChange={(e) => setMonthlyROs(Number(e.target.value))}
-                className={styles.sliderInput}
+                className={styles.caliperSlider}
               />
-              <div className={styles.sliderTicks}>
-                <span>20 ROs</span>
-                <span>210 ROs</span>
-                <span>400 ROs</span>
-              </div>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Right Animated Recovery Panel */}
-          <div className={styles.resultPanel}>
-            <div className={styles.resultTop}>
-              <span className={styles.resultBadge}>
-                <Sparkles size={13} /> Estimated Annual Profit Protected
-              </span>
-              <div className={styles.bigNumber}>
-                <RollingCurrency value={totalAnnualRecovered} />
-                <span className={styles.currencySuffix}>/ yr</span>
-              </div>
-              <p className={styles.monthlySub}>
-                <strong><RollingCurrency value={totalMonthlyRecovered} /></strong> recovered every month ·{' '}
-                <strong>{hoursSavedMonthly} hrs</strong> billed instead of lost
-              </p>
-            </div>
-
-            <div className={styles.splitWrap}>
-              <div className={styles.splitLabels}>
-                <span>Labor Recovery ({laborSharePct}%)</span>
-                <span>Parts Matrix Shield ({100 - laborSharePct}%)</span>
-              </div>
-              <div className={styles.splitTrack}>
-                <motion.div
-                  className={styles.splitLabor}
-                  animate={{ width: `${laborSharePct}%` }}
-                  transition={{ duration: 0.4, ease: EXPO }}
-                />
-              </div>
-              <div className={styles.splitNumbers}>
-                <span><RollingCurrency value={lostLaborMonthly} />/mo billed labor</span>
-                <span><RollingCurrency value={lostPartsMonthly} />/mo parts protection</span>
+          <motion.div
+            className={styles.ledgerSheet}
+            initial={reduced ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.54, delay: 0.14, ease: EXPO }}
+          >
+            <div className={styles.ledgerHead}>
+              <span className={styles.ledgerTitle}>Estimated annual margin protected</span>
+              <div className={styles.heroFigure}>
+                <LedgerMoney value={totalAnnualRecovered} />
               </div>
             </div>
 
-            <Link href="/signup" className={styles.resultCta}>
-              <span>Claim these margins with a 14-day free trial</span>
-              <ArrowRight size={15} />
+            <div className={styles.ledgerRows}>
+              <div className={styles.ledgerRow}>
+                <span>Floor labor recovered monthly</span>
+                <strong><LedgerMoney value={lostLaborMonthly} /> CAD</strong>
+              </div>
+              <div className={styles.ledgerRow}>
+                <span>Parts markup locked monthly</span>
+                <strong><LedgerMoney value={lostPartsMonthly} /> CAD</strong>
+              </div>
+              <div className={styles.ledgerRow}>
+                <span>Hours saved on the floor</span>
+                <strong>{hoursSavedMonthly} hrs / mo</strong>
+              </div>
+            </div>
+
+            <Link href="/signup" className={styles.ledgerBtn}>
+              <span>Claim these margins</span>
+              <ArrowRight size={16} strokeWidth={1.75} />
             </Link>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

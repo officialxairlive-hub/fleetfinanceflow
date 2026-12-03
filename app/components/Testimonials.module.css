@@ -1,163 +1,108 @@
+/* Hallmark · v2.0.0 · Stacked Bold Negative-Space · Fleet Finance Flow Floor Notes */
+/* Sticky white sheet with unbordered editorial shop photography and spacious quote columns. */
+
 .section {
-  background: #090D16;
-  color: #F8FAFC;
-  padding: clamp(4.5rem, 8vw, 6.5rem) 0;
-  overflow: hidden;
+  background-color: var(--fw-paper-2);
+  color: var(--fw-ink);
+  border-top: 1px solid var(--fw-paper-3);
+  border-bottom: 1px solid var(--fw-paper-3);
+  padding: 56px 0 64px;
+  scroll-margin-top: 60px;
+}
+
+@media (min-width: 960px) {
+  .section {
+    position: sticky;
+    top: 60px;
+    z-index: 4;
+    min-height: calc(100svh - 60px);
+    display: flex;
+    align-items: center;
+    box-shadow: var(--fw-stack-shadow);
+  }
 }
 
 .container {
-  max-width: var(--max-width);
+  width: 100%;
+  max-width: var(--fw-max);
   margin: 0 auto;
-  padding: 0 var(--space-6);
-}
-
-.headerRow {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-  margin-bottom: 2.5rem;
-}
-
-.sectionTag {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #93C5FD;
-  margin-bottom: 0.65rem;
+  padding: 0 32px;
 }
 
 .title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-size: clamp(2.125rem, 3.8vw, 3.25rem);
   font-weight: 700;
+  line-height: 1.06;
   letter-spacing: -0.03em;
-  line-height: 1.12;
-  color: #FFFFFF;
+  color: var(--fw-ink);
+  margin-bottom: 40px;
 }
 
-.pauseBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.05);
-  color: #E2E8F0;
-  font-size: 0.78rem;
-  font-weight: 600;
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
 }
 
-.pauseBtn:hover {
-  border-color: rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.marqueeStack {
+.noteItem {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
-  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  gap: 20px;
 }
 
-.marqueeRow {
+.photoBox {
+  border-radius: 12px;
+  border: 1px solid var(--fw-paper-3);
   overflow: hidden;
+  box-shadow: var(--fw-plate-sm);
 }
 
-.marqueeTrack {
-  display: flex;
-  gap: 1.15rem;
-  width: max-content;
-  animation: scrollLeft 48s linear infinite;
-}
-
-.reverse {
-  animation-name: scrollRight;
-}
-
-.paused {
-  animation-play-state: paused;
-}
-
-.card {
-  width: 370px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.5rem;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: border-color 180ms ease, background-color 180ms ease;
-}
-
-.card:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(147, 197, 253, 0.35);
-}
-
-.stars {
-  display: flex;
-  gap: 3px;
+.shopPhoto {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
 }
 
 .quote {
-  font-size: 0.9375rem;
-  line-height: 1.58;
-  color: #E2E8F0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--fw-ink);
 }
 
-.author {
+.authorMeta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding-top: 0.75rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 4px;
 }
 
-.author strong {
+.authorMeta strong {
   font-family: var(--font-display);
-  font-size: 0.9rem;
-  color: #FFFFFF;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--fw-ink);
 }
 
-.author span {
-  font-size: 0.78rem;
-  color: #94A3B8;
+.authorMeta span {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--fw-muted);
 }
 
-@keyframes scrollLeft {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
+@media (max-width: 960px) {
+  .container {
+    padding: 0 24px;
+  }
 
-@keyframes scrollRight {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marqueeTrack {
-    animation: none;
-    flex-wrap: wrap;
-    width: auto;
-    justify-content: center;
-    padding: 0 var(--space-4);
+  .cardsGrid {
+    grid-template-columns: 1fr;
+    gap: 32px;
   }
 }
 
 @media (max-width: 640px) {
   .container {
-    padding: 0 var(--space-4);
-  }
-
-  .card {
-    width: 300px;
+    padding: 0 16px;
   }
 }

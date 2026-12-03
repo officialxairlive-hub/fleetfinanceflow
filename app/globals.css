@@ -142,6 +142,38 @@
   --max-width:        1240px;
   --max-width-narrow: 780px;
   --navbar-height:    56px;
+
+  /* Dashboard-Aligned Landing Tokens (Clean Zinc Surface, Crisp Cards, Cobalt Blue) */
+  --fw-paper:        #F4F5F7;
+  --fw-paper-2:      #FFFFFF;
+  --fw-paper-3:      #E4E4E7;
+  --fw-plate:        #FFFFFF;
+  --fw-ink:          #09090B;
+  --fw-ink-2:        #3F3F46;
+  --fw-muted:        #71717A;
+  --fw-accent:        #1D4ED8;
+  --fw-accent-deep:   #1E40AF;
+  --fw-accent-soft:   #EFF6FF;
+  --fw-accent-bright: #60A5FA;
+  --fw-accent-ink:    #FFFFFF;
+  --fw-ok:           #15803D;
+  --fw-ok-dot:       #16A34A;
+  --fw-ok-soft:      #F0FDF4;
+  --fw-ok-border:    #BBF7D0;
+  --fw-slate-panel:  #0F172A;
+  --fw-carbon-rule:  rgba(255, 255, 255, 0.12);
+  --fw-plate-shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 12px 32px rgba(9, 9, 11, 0.06);
+  --fw-plate-sm:     0 1px 2px rgba(9, 9, 11, 0.04), 0 6px 16px rgba(9, 9, 11, 0.04);
+  --fw-stack-shadow: 0 -16px 40px rgba(9, 9, 11, 0.07);
+  --fw-max:          1320px;
+  --fw-btn-shadow:   0 1px 2px rgba(29, 78, 216, 0.25), 0 4px 12px rgba(29, 78, 216, 0.16);
+  --fw-ink-shadow:   0 1px 2px rgba(9, 9, 11, 0.06);
+  --fw-btn-inset:    0 1px 2px rgba(9, 9, 11, 0.04);
+  --fw-nav-bg:       rgba(255, 255, 255, 0.92);
+  --texture-opacity: 0.025;
+  --fw-grain-svg:    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 -4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --fw-wrench-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 26 26'%3E%3Cg transform='translate(26,0) scale(-1,1)'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z' fill='%2309090B' stroke='%23FFFFFF' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") 5 5, auto;
+  --fw-wrench-active: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 26 26'%3E%3Cg transform='translate(26,0) scale(-1,1)'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z' fill='%231D4ED8' stroke='%23FFFFFF' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") 5 5, pointer;
 }
 
 /* --- Global Reset (layered so Tailwind utilities keep precedence) --- */

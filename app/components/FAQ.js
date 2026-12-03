@@ -1,99 +1,81 @@
 'use client';
 
-import { useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Plus } from 'lucide-react';
+import Image from 'next/image';
+import { motion, useReducedMotion } from 'motion/react';
 import styles from './FAQ.module.css';
 
 const EXPO = [0.16, 1, 0.3, 1];
 
 const FAQS = [
   {
-    q: 'How long does it take to get our shop up and running?',
-    a: 'Most shops are live within 1 to 2 hours. Our team provides free 1-on-1 white-glove onboarding to import your existing fleet units, VINs, parts inventory, and customer accounts.',
+    q: 'How long does it take to get our shop running?',
+    a: 'Most shops are live within one to two hours. Onboarding includes 1-on-1 import of existing fleet units, VINs, parts inventory, and customer accounts.',
+    defaultOpen: true,
   },
   {
     q: 'Does Fleet Finance Flow sync with QuickBooks?',
-    a: 'Yes. We provide 2-way live sync with QuickBooks Online and Desktop. Invoices, parts expenses, customer accounts, and payments post automatically without double data entry.',
+    a: 'Yes. We maintain two-way live synchronization with QuickBooks Online and Desktop so invoices, parts costs, and customer payments post cleanly.',
   },
   {
-    q: 'Can technicians easily use it from tablets or phones in the bay?',
-    a: 'Yes. The bay technician view was built for mechanics wearing gloves. Two taps to clock into a work order, request parts, and attach inspection photos from any tablet or smartphone.',
+    q: 'Can mechanics clock in from tablets or phones in the bay?',
+    a: 'Yes. The bay tablet view was built for mechanics wearing shop gloves, requiring two taps to punch onto a repair order, request parts, or attach inspection photos.',
   },
   {
-    q: 'Are there long-term contracts or per-user lock-ins?',
-    a: 'No. Straightforward month-to-month pricing with no long-term contracts and no hidden setup fees. You can cancel or change your plan at any time.',
-  },
-  {
-    q: 'Can I track real profit per repair order before closing?',
-    a: 'Yes. Fleet Finance Flow calculates exact technician labor costs, billed flat-rate hours, parts markups, and overall gross margin in real time while the truck is still on the shop floor.',
+    q: 'Can I monitor true profit before the truck leaves?',
+    a: 'Yes. Exact technician wage cost, flat-rate billed hours, and parts markup calculate automatically inside each open work order before invoice generation.',
   },
 ];
 
 export default function FAQ() {
-  const [openIdx, setOpenIdx] = useState(0);
   const reduced = useReducedMotion();
 
   return (
     <section id="faq" className={styles.section} aria-labelledby="faq-heading">
+      <div className={styles.grainLayer} aria-hidden="true" />
+
       <div className={styles.container}>
         <motion.div
-          className={styles.header}
+          className={styles.headerCol}
           initial={reduced ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.5, ease: EXPO }}
+          transition={{ duration: 0.48, ease: EXPO }}
         >
-          <p className={styles.sectionTag}>Common questions</p>
-          <h2 id="faq-heading" className={styles.title}>Everything you need to know</h2>
-          <p className={styles.subtitle}>Straightforward answers for shop owners and fleet managers.</p>
+          <p className={styles.sectionLabel}>Questions</p>
+          <h2 id="faq-heading" className={styles.title}>
+            Straight answers before you switch
+          </h2>
+          <p className={styles.subtitle}>
+            No per-user seat traps or hidden onboarding fees.
+          </p>
+
+          <div className={styles.faqPhotoFrame}>
+            <Image
+              src="/images/dashboard.jpg"
+              alt="Fleet Finance Flow telemetry screen tracking active repair orders"
+              width={540}
+              height={320}
+              className={styles.faqPhoto}
+            />
+          </div>
         </motion.div>
 
-        <div className={styles.accordion}>
-          {FAQS.map((item, idx) => {
-            const isOpen = openIdx === idx;
-            const panelId = `faq-panel-${idx}`;
-            return (
-              <div key={item.q} className={`${styles.item} ${isOpen ? styles.itemOpen : ''}`}>
-                <h3 style={{ margin: 0 }}>
-                  <button
-                    type="button"
-                    className={styles.summary}
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-                  >
-                    <span>{item.q}</span>
-                    <motion.span
-                      className={styles.plusIcon}
-                      animate={{ rotate: isOpen ? 45 : 0 }}
-                      transition={{ duration: 0.22, ease: EXPO }}
-                      aria-hidden="true"
-                    >
-                      <Plus size={18} />
-                    </motion.span>
-                  </button>
-                </h3>
-
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      id={panelId}
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.28, ease: EXPO }}
-                      style={{ overflow: 'hidden' }}
-                    >
-                      <div className={styles.answer}>
-                        <p>{item.a}</p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+        <motion.div
+          className={styles.accordion}
+          initial={reduced ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.52, delay: 0.08, ease: EXPO }}
+        >
+          {FAQS.map((item) => (
+            <details key={item.q} className={styles.item} open={Boolean(item.defaultOpen)}>
+              <summary className={styles.summary}>{item.q}</summary>
+              <div className={styles.answer}>
+                <p>{item.a}</p>
               </div>
-            );
-          })}
-        </div>
+            </details>
+          ))}
+        </motion.div>
       </div>
     </section>
   );
