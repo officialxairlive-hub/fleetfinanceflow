@@ -151,7 +151,7 @@
   appearance: none;
   background-color: var(--fw-paper);
   border: 1px solid var(--fw-paper-3);
-  cursor: pointer;
+  cursor: var(--fw-wrench-active);
 }
 
 .caliperSlider::-webkit-slider-thumb {
@@ -162,7 +162,7 @@
   border: 2px solid var(--fw-plate);
   border-radius: 50%;
   box-shadow: var(--fw-btn-shadow);
-  cursor: pointer;
+  cursor: var(--fw-wrench-active);
 }
 
 .caliperSlider::-moz-range-thumb {
@@ -172,7 +172,7 @@
   border: 2px solid var(--fw-plate);
   border-radius: 50%;
   box-shadow: var(--fw-btn-shadow);
-  cursor: pointer;
+  cursor: var(--fw-wrench-active);
 }
 
 .caliperSlider:focus-visible {

@@ -1,0 +1,199 @@
+/* Hallmark · v2.0.0 · Stacked Clean Modern · Fleet Finance Flow About Us */
+/* #F4F5F7 canvas with subtle grain, generous spacing, and crisp commercial fleet visual. */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--fw-paper);
+  color: var(--fw-ink);
+  border-bottom: 1px solid var(--fw-paper-3);
+  padding: 64px 0 80px;
+}
+
+@media (min-width: 960px) {
+  .section {
+    min-height: calc(100svh - 60px);
+    display: flex;
+    align-items: center;
+  }
+}
+
+.grainLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-size: 200px 200px;
+  opacity: var(--texture-opacity);
+  background-image: var(--fw-grain-svg);
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--fw-max);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.mediaCol {
+  min-width: 0;
+}
+
+.photoPlate {
+  border-radius: 12px;
+  border: 1px solid var(--fw-paper-3);
+  background-color: var(--fw-plate);
+  box-shadow: var(--fw-plate-shadow);
+  overflow: hidden;
+}
+
+.photoImg {
+  width: 100%;
+  height: 440px;
+  object-fit: cover;
+  display: block;
+}
+
+.copyCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.sectionLabel {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fw-accent);
+  margin-bottom: 8px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 3.8vw, 3.125rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--fw-ink);
+  margin-bottom: 20px;
+}
+
+.bodyCopy {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--fw-ink-2);
+  margin-bottom: 28px;
+}
+
+.factsList {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--fw-paper-3);
+  margin-bottom: 28px;
+}
+
+.factRow {
+  display: grid;
+  grid-template-columns: minmax(0, 144px) minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--fw-paper-3);
+}
+
+.factTitle {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--fw-ink);
+}
+
+.factDesc {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--fw-ink-2);
+}
+
+.actionRow {
+  display: flex;
+}
+
+.aboutBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background-color: var(--fw-ink);
+  color: var(--fw-plate);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--fw-ink-shadow);
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.aboutBtn:hover {
+  background-color: var(--fw-accent);
+  transform: translateY(-1px);
+}
+
+.aboutBtn:active {
+  transform: translateY(1px);
+}
+
+.aboutBtn:focus-visible {
+  outline: 2px solid var(--fw-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+  .container {
+    padding: 0 24px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .photoImg {
+    height: 280px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .factRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .actionRow,
+  .aboutBtn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aboutBtn {
+    transition: none;
+  }
+}

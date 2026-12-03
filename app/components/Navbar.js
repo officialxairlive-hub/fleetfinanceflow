@@ -7,10 +7,11 @@ import Logo from './Logo';
 import styles from './Navbar.module.css';
 
 const navItems = [
-  { label: 'Three views', href: '#three-views' },
-  { label: 'Margin ledger', href: '#margin-ledger' },
-  { label: 'Floor notes', href: '#notes' },
-  { label: 'Questions', href: '#faq' },
+  { label: 'Three views', href: '/#three-views' },
+  { label: 'Margin ledger', href: '/#margin-ledger' },
+  { label: 'Questions', href: '/#faq' },
+  { label: 'About us', href: '/about' },
+  { label: 'Policy & refund', href: '/policy' },
 ];
 
 export default function Navbar() {

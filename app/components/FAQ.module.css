@@ -116,7 +116,7 @@
   font-size: 1.0625rem;
   font-weight: 600;
   color: var(--fw-ink);
-  cursor: pointer;
+  cursor: var(--fw-wrench-active);
 }
 
 .summary::-webkit-details-marker {

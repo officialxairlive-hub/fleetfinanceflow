@@ -52,10 +52,10 @@ export default function Footer() {
           <div className={styles.linksColumn}>
             <h3 className={styles.columnTitle}>Product</h3>
             <ul className={styles.linkList}>
-              <li><Link href="#three-views" className={styles.link}>Three views</Link></li>
-              <li><Link href="#margin-ledger" className={styles.link}>Margin ledger</Link></li>
-              <li><Link href="#notes" className={styles.link}>Shop floor notes</Link></li>
-              <li><Link href="#faq" className={styles.link}>Common questions</Link></li>
+              <li><Link href="/#three-views" className={styles.link}>Three views</Link></li>
+              <li><Link href="/#margin-ledger" className={styles.link}>Margin ledger</Link></li>
+              <li><Link href="/#notes" className={styles.link}>Shop floor notes</Link></li>
+              <li><Link href="/#faq" className={styles.link}>Common questions</Link></li>
             </ul>
           </div>
 
@@ -70,8 +70,10 @@ export default function Footer() {
           </div>
 
           <div className={styles.linksColumn}>
-            <h3 className={styles.columnTitle}>Contact</h3>
+            <h3 className={styles.columnTitle}>Company</h3>
             <ul className={styles.linkList}>
+              <li><Link href="/about" className={styles.link}>About us</Link></li>
+              <li><Link href="/policy" className={styles.link}>Policy &amp; refund</Link></li>
               <li><Link href="/signup" className={styles.link}>Start 14-day trial</Link></li>
               <li><a href="mailto:support@fleetfinanceflow.com" className={styles.link}>support@fleetfinanceflow.com</a></li>
             </ul>

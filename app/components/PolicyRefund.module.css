@@ -1,0 +1,171 @@
+/* Hallmark · v2.0.0 · Stacked Clean Modern · Fleet Finance Flow Policy & Refund */
+/* #F4F5F7 textured surface presenting trial, refund, cancellation, and data-ownership cards cleanly. */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--fw-paper);
+  color: var(--fw-ink);
+  border-bottom: 1px solid var(--fw-paper-3);
+  padding: 64px 0 80px;
+}
+
+@media (min-width: 960px) {
+  .section {
+    min-height: calc(100svh - 60px);
+    display: flex;
+    align-items: center;
+  }
+}
+
+.grainLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-size: 200px 200px;
+  opacity: var(--texture-opacity);
+  background-image: var(--fw-grain-svg);
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--fw-max);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.sectionLabel {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fw-accent);
+  margin-bottom: 8px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 3.8vw, 3.125rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--fw-ink);
+}
+
+.lead {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--fw-ink-2);
+  max-width: 44ch;
+}
+
+.policyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+  margin-bottom: 32px;
+}
+
+.policyCard {
+  padding: 28px;
+  border-radius: 12px;
+  background-color: var(--fw-plate);
+  border: 1px solid var(--fw-paper-3);
+  box-shadow: var(--fw-plate-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.iconBox {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background-color: var(--fw-accent-soft);
+  color: var(--fw-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--fw-ink);
+}
+
+.cardBody {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--fw-ink-2);
+}
+
+.contactStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: 12px;
+  background-color: var(--fw-plate);
+  border: 1px solid var(--fw-paper-3);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--fw-ink-2);
+}
+
+.contactLink {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fw-accent);
+  text-decoration: none;
+}
+
+.contactLink:hover {
+  color: var(--fw-accent-deep);
+}
+
+.contactLink:focus-visible {
+  outline: 2px solid var(--fw-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+  .container {
+    padding: 0 24px;
+  }
+
+  .policyGrid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
+}

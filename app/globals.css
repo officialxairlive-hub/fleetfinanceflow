@@ -220,7 +220,7 @@
 
   button {
     font-family: inherit;
-    cursor: pointer;
+    cursor: var(--fw-wrench-active);
     border: none;
     background: none;
   }
@@ -429,4 +429,25 @@
   .btn-outline {
     transition: none;
   }
+}
+
+/* Global Wrench Cursor across landing, dashboard, and interactive controls */
+html,
+body {
+  cursor: var(--fw-wrench-cursor);
+}
+
+a,
+button,
+summary,
+select,
+label[for],
+[role="button"],
+[role="tab"],
+input[type="range"],
+input[type="range"]::-webkit-slider-thumb,
+input[type="range"]::-moz-range-thumb,
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: var(--fw-wrench-active) !important;
 }
