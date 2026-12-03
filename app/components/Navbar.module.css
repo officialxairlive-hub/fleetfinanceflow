@@ -3,20 +3,22 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 60px;
+  height: 64px;
   display: flex;
   align-items: center;
   z-index: 1000;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .atTop {
-  background: var(--console-nav-dark);
-  border-bottom: 1px solid var(--console-rule);
+  background: rgba(6, 9, 17, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .scrolled {
-  background: var(--console-nav-light);
+  background: rgba(255, 255, 255, 0.9);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -25,7 +27,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--max-width);
   margin: 0 auto;
   padding: 0 24px;
 }

@@ -58,6 +58,7 @@ const navGroups = [
       { label: 'Technicians & Team', href: '/dashboard/technicians', icon: Users },
       { label: 'Labour Tracking', href: '/dashboard/labour', icon: Clock },
       { label: 'Reports', href: '/dashboard/reports', icon: BarChart3 },
+      { label: 'Analytics Studio', href: '/dashboard/analytics', icon: TrendingUp },
       { label: 'Settings', href: '/dashboard/settings', icon: Settings },
     ],
   },

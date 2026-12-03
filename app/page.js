@@ -1,3 +1,4 @@
+import MotionProvider from "./components/MotionProvider";
 import ScrollProgress from "./components/ScrollProgress";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -13,19 +14,21 @@ import Footer from "./components/Footer";
 
 export default function Home() {
   return (
-    <main>
-      <ScrollProgress />
-      <Navbar />
-      <Hero />
-      <TrustBar />
-      <ProblemSolution />
-      <InteractiveShowcase />
-      <Features />
-      <ROICalculator />
-      <Testimonials />
-      <FAQ />
-      <CTABanner />
-      <Footer />
-    </main>
+    <MotionProvider>
+      <main>
+        <ScrollProgress />
+        <Navbar />
+        <Hero />
+        <TrustBar />
+        <ProblemSolution />
+        <InteractiveShowcase />
+        <Features />
+        <ROICalculator />
+        <Testimonials />
+        <FAQ />
+        <CTABanner />
+        <Footer />
+      </main>
+    </MotionProvider>
   );
 }

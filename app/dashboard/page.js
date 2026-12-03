@@ -1,7 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import {
+  AnimatePresence,
+  MotionConfig,
+  animate,
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion
+} from 'motion/react';
 import { supabase } from '../lib/supabaseClient';
 import {
   Wrench,
@@ -25,6 +34,166 @@ import {
   X
 } from 'lucide-react';
 import styles from './dashboard.module.css';
+
+const CORBEL_EXPO = [0.16, 1, 0.3, 1];
+
+function CountUp({ value, format = (v) => Math.round(v).toLocaleString(), duration = 0.85 }) {
+  const reduced = useReducedMotion();
+  const mv = useMotionValue(0);
+  const fromRef = useRef(0);
+  const [text, setText] = useState(() => format(value));
+
+  useMotionValueEvent(mv, 'change', (latest) => {
+    setText(format(latest));
+  });
+
+  useEffect(() => {
+    if (reduced) {
+      fromRef.current = value;
+      mv.set(value);
+      setText(format(value));
+      return;
+    }
+    const ctrl = animate(mv, value, {
+      duration,
+      ease: CORBEL_EXPO,
+      onComplete: () => {
+        fromRef.current = value;
+      }
+    });
+    return () => ctrl.stop();
+  }, [value, duration, reduced, mv]);
+
+  return <span>{text}</span>;
+}
+
+function KpiStageBars({ ratios = [0.45, 0.85, 0.55, 0.72, 0.38, 0.9] }) {
+  const reduced = useReducedMotion();
+  return (
+    <div className={styles.eqBars} aria-hidden="true">
+      {ratios.map((h, i) => (
+        <motion.span
+          key={i}
+          className={styles.eqBar}
+          initial={reduced ? { scaleY: h } : { scaleY: 0.15 }}
+          animate={{ scaleY: h }}
+          transition={{ duration: 0.65, delay: 0.06 * i, ease: CORBEL_EXPO }}
+          style={{
+            height: '26px',
+            opacity: i === ratios.length - 1 ? 1 : 0.32 + i * 0.11
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function KpiFloorEqualizer({ activeCount = 0 }) {
+  const reduced = useReducedMotion();
+  const heights = [0.42, 0.78, 0.54, 0.9, 0.64, 0.82];
+  return (
+    <div className={styles.eqBars} aria-hidden="true">
+      {heights.map((base, i) => (
+        <motion.span
+          key={i}
+          className={styles.eqBar}
+          style={{
+            height: '24px',
+            background: activeCount > 0 ? '#16A34A' : '#94A3B8',
+            opacity: 0.45 + (i % 3) * 0.18
+          }}
+          initial={{ scaleY: base }}
+          animate={
+            reduced || activeCount === 0
+              ? { scaleY: 0.35 }
+              : {
+                  scaleY: [base * 0.65, Math.min(1, base * 1.15), base * 0.72]
+                }
+          }
+          transition={
+            reduced || activeCount === 0
+              ? { duration: 0.3 }
+              : {
+                  duration: 1.4 + i * 0.18,
+                  repeat: Infinity,
+                  repeatType: 'mirror',
+                  ease: 'easeInOut',
+                  delay: i * 0.08
+                }
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+function KpiRevenueSpark({ points = [18, 28, 24, 38, 34, 48, 56] }) {
+  const reduced = useReducedMotion();
+  const safe = points.length >= 2 ? points : [12, 22, 18, 30, 42];
+  const min = Math.min(...safe);
+  const max = Math.max(...safe, min + 1);
+  const coords = safe.map((v, idx) => {
+    const x = (idx / (safe.length - 1)) * 68 + 2;
+    const y = 26 - ((v - min) / (max - min)) * 20;
+    return [x, y];
+  });
+  const d = coords
+    .map(([x, y], idx) => `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`)
+    .join(' ');
+  const last = coords[coords.length - 1];
+
+  return (
+    <svg width="72" height="30" viewBox="0 0 72 30" fill="none" aria-hidden="true">
+      <motion.path
+        d={d}
+        stroke="#1D4ED8"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.9, ease: CORBEL_EXPO }}
+      />
+      <motion.circle
+        cx={last[0]}
+        cy={last[1]}
+        r="2.8"
+        fill="#1D4ED8"
+        initial={reduced ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ delay: 0.65, duration: 0.3, ease: CORBEL_EXPO }}
+      />
+    </svg>
+  );
+}
+
+function KpiMarginRing({ pct = 0 }) {
+  const reduced = useReducedMotion();
+  const clamped = Math.max(0, Math.min(100, pct || 0));
+  const r = 13;
+  const c = 2 * Math.PI * r;
+  const targetOffset = c - (clamped / 100) * c;
+
+  return (
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r={r} fill="none" stroke="#E4E4E7" strokeWidth="3.2" />
+      <motion.circle
+        cx="17"
+        cy="17"
+        r={r}
+        fill="none"
+        stroke={clamped >= 60 ? '#16A34A' : '#1D4ED8'}
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        strokeDasharray={c}
+        initial={reduced ? { strokeDashoffset: targetOffset } : { strokeDashoffset: c }}
+        animate={{ strokeDashoffset: targetOffset }}
+        transition={{ duration: 0.95, ease: CORBEL_EXPO }}
+        transform="rotate(-90 17 17)"
+      />
+    </svg>
+  );
+}
 
 export default function DashboardPage() {
   const [filter, setFilter] = useState('all');
@@ -170,21 +339,55 @@ export default function DashboardPage() {
     link: `/dashboard/jobs/${job.id}`
   }));
 
+  // Stage ratios + invoice spark points for Corbel KPI micro-visuals
+  const totalOpenForBars = Math.max(openJobs.length, 4);
+  const stageRatios = [
+    Math.max(0.25, Math.min(1, openJobs.filter(j => j.status === 'new').length / totalOpenForBars + 0.25)),
+    Math.max(0.28, Math.min(1, activeBayJobs.length / totalOpenForBars + 0.3)),
+    Math.max(0.25, Math.min(1, waitingPartsJobs.length / totalOpenForBars + 0.2)),
+    Math.max(0.28, Math.min(1, readyToInvoiceJobs.length / totalOpenForBars + 0.3)),
+    Math.max(0.32, Math.min(1, openJobs.filter(j => j.authorized).length / totalOpenForBars + 0.25)),
+    Math.max(0.35, Math.min(1, openJobs.length / Math.max(totalOpenForBars, 8) + 0.35))
+  ];
+  const invoiceSparkPoints = invoices.length >= 2
+    ? invoices.slice(0, 7).reverse().map((inv) => parseFloat(inv.total) || 100)
+    : [18, 28, 24, 38, 34, 48, 56];
+
+  const filterTabs = [
+    { id: 'all', label: `All Jobs (${openJobs.length})` },
+    { id: 'in_progress', label: `In Progress (${jobs.filter(j => j.status === 'repairing' || j.status === 'diagnosing').length})` },
+    { id: 'waiting_parts', label: `Waiting Parts (${jobs.filter(j => j.status === 'waiting_parts').length})` },
+    { id: 'ready_invoice', label: `Ready to Invoice (${jobs.filter(j => j.status === 'ready_invoice' || j.status === 'ready_to_invoice').length})` }
+  ];
+
   return (
+    <MotionConfig reducedMotion="user">
     <div className={styles.dashboardContainer}>
       {/* Minimal Page Header */}
-      <div className={styles.welcomeBanner}>
+      <motion.div
+        className={styles.welcomeBanner}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: CORBEL_EXPO }}
+      >
         <div>
           <h1 className={styles.pageTitle}>Overview</h1>
           <p className={styles.pageSubtitle}>
             Active repair orders, floor hours, and shop margin performance.
           </p>
         </div>
-        <div className={styles.syncStatus}>
-          <span className={styles.liveDot} />
-          <span>Synced</span>
+        <div className={styles.welcomeActions}>
+          <Link href="/dashboard/analytics" className={styles.analyticsPill}>
+            <Sparkles size={13} color="#1D4ED8" />
+            <span>Analytics Studio</span>
+            <ArrowUpRight size={13} />
+          </Link>
+          <div className={styles.syncStatus}>
+            <span className={styles.liveDotPulse} aria-hidden="true" />
+            <span>Synced</span>
+          </div>
         </div>
-      </div>
+      </motion.div>
 
       {isLoading ? (
         <div aria-busy="true" aria-label="Loading overview">
@@ -234,7 +437,12 @@ export default function DashboardPage() {
       ) : (
         <>
           {/* 1. Interactive KPI Metric Strip */}
-          <div className={styles.kpiGrid}>
+          <motion.div
+            className={styles.kpiGrid}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: CORBEL_EXPO }}
+          >
             <Link href="/dashboard/jobs" className={styles.kpiCard}>
               <div className={styles.kpiHeader}>
                 <span className={styles.kpiLabel}>Active Repair Jobs</span>
@@ -242,7 +450,14 @@ export default function DashboardPage() {
                   <Wrench size={16} />
                 </div>
               </div>
-              <div className={styles.kpiValue}>{activeJobsCount} <span className={styles.kpiUnit}>Jobs</span></div>
+              <div className={styles.kpiBodyRow}>
+                <div className={styles.kpiValue}>
+                  <CountUp value={activeJobsCount} /> <span className={styles.kpiUnit}>Jobs</span>
+                </div>
+                <div className={styles.kpiMicroViz}>
+                  <KpiStageBars ratios={stageRatios} />
+                </div>
+              </div>
               <div className={styles.kpiMeta}>
                 <span className={styles.greenText}>{activeJobsCount > 0 ? 'Active' : 'Idle'}</span> in Bays &amp; Roadside ↗
               </div>
@@ -255,7 +470,14 @@ export default function DashboardPage() {
                   <Clock size={16} />
                 </div>
               </div>
-              <div className={styles.kpiValue}>{totalClocked.toFixed(1)} <span className={styles.kpiUnit}>hrs today</span></div>
+              <div className={styles.kpiBodyRow}>
+                <div className={styles.kpiValue}>
+                  <CountUp value={totalClocked} format={(v) => v.toFixed(1)} /> <span className={styles.kpiUnit}>hrs today</span>
+                </div>
+                <div className={styles.kpiMicroViz}>
+                  <KpiFloorEqualizer activeCount={activeTechsCount} />
+                </div>
+              </div>
               <div className={styles.kpiMeta}>
                 <span className={styles.greenText}>{activeTechsCount}</span> Techs Active on Floor ↗
               </div>
@@ -268,7 +490,14 @@ export default function DashboardPage() {
                   <DollarSign size={16} />
                 </div>
               </div>
-              <div className={styles.kpiValue}>${Math.floor(totalInvoiced).toLocaleString()} <span className={styles.kpiUnit}>CAD</span></div>
+              <div className={styles.kpiBodyRow}>
+                <div className={styles.kpiValue}>
+                  $<CountUp value={Math.floor(totalInvoiced)} /> <span className={styles.kpiUnit}>CAD</span>
+                </div>
+                <div className={styles.kpiMicroViz}>
+                  <KpiRevenueSpark points={invoiceSparkPoints} />
+                </div>
+              </div>
               <div className={styles.kpiMeta}>
                 <span className={styles.greenText}>{invoices.length}</span> total invoices ↗
               </div>
@@ -281,15 +510,27 @@ export default function DashboardPage() {
                   <TrendingUp size={16} />
                 </div>
               </div>
-              <div className={styles.kpiValue}>{avgMargin != null ? `${Math.round(avgMargin)}%` : '--'}</div>
+              <div className={styles.kpiBodyRow}>
+                <div className={styles.kpiValue}>
+                  {avgMargin != null ? <><CountUp value={Math.round(avgMargin)} />%</> : '--'}
+                </div>
+                <div className={styles.kpiMicroViz}>
+                  <KpiMarginRing pct={avgMargin != null ? Math.round(avgMargin) : 0} />
+                </div>
+              </div>
               <div className={styles.kpiMeta}>
                 <span className={styles.greenText}>{avgMargin != null ? 'Target: >60%' : 'No priced jobs yet'}</span> ↗
               </div>
             </Link>
-          </div>
+          </motion.div>
 
           {/* 2. Compact Workspace Quick-Links Strip */}
-          <div className={styles.quickStrip}>
+          <motion.div
+            className={styles.quickStrip}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.06, ease: CORBEL_EXPO }}
+          >
             <Link href="/dashboard/jobs" className={styles.quickLink}>
               <span>Work Orders</span>
               <strong>{activeJobsCount} active</strong>
@@ -310,10 +551,15 @@ export default function DashboardPage() {
               <span>Parts Inventory</span>
               <strong>{lowStockParts.length > 0 ? `${lowStockParts.length} low` : `${parts.length} SKUs`}</strong>
             </Link>
-          </div>
+          </motion.div>
 
           {/* 3. Main Command Center Grid: Repair Orders + Floor & Activity */}
-          <div className={styles.mainGrid}>
+          <motion.div
+            className={styles.mainGrid}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.52, delay: 0.12, ease: CORBEL_EXPO }}
+          >
             {/* Left / Center: Job Command Board */}
             <div className={styles.jobBoardContainer}>
               <div className={styles.boardHeader}>
@@ -342,32 +588,30 @@ export default function DashboardPage() {
                     )}
                   </div>
 
-                  {/* Filter Tabs */}
-                  <div className={styles.filterTabs}>
-                  <button
-                    onClick={() => setFilter('all')}
-                    className={`${styles.filterBtn} ${filter === 'all' ? styles.filterBtnActive : ''}`}
-                  >
-                    All Jobs ({openJobs.length})
-                  </button>
-                  <button
-                    onClick={() => setFilter('in_progress')}
-                    className={`${styles.filterBtn} ${filter === 'in_progress' ? styles.filterBtnActive : ''}`}
-                  >
-                    In Progress ({jobs.filter(j => j.status === 'repairing' || j.status === 'diagnosing').length})
-                  </button>
-                  <button
-                    onClick={() => setFilter('waiting_parts')}
-                    className={`${styles.filterBtn} ${filter === 'waiting_parts' ? styles.filterBtnActive : ''}`}
-                  >
-                    Waiting Parts ({jobs.filter(j => j.status === 'waiting_parts').length})
-                  </button>
-                  <button
-                    onClick={() => setFilter('ready_invoice')}
-                    className={`${styles.filterBtn} ${filter === 'ready_invoice' ? styles.filterBtnActive : ''}`}
-                  >
-                    Ready to Invoice ({jobs.filter(j => j.status === 'ready_invoice' || j.status === 'ready_to_invoice').length})
-                  </button>
+                  {/* Filter Tabs with Corbel sliding pill */}
+                  <div className={styles.filterTabs} role="tablist" aria-label="Filter repair orders">
+                    {filterTabs.map((tab) => {
+                      const active = filter === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setFilter(tab.id)}
+                          className={`${styles.filterBtn} ${active ? styles.filterBtnActive : ''}`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="overview-ro-tab"
+                              className={styles.filterBtnPill}
+                              transition={{ type: 'spring', bounce: 0.16, duration: 0.36 }}
+                            />
+                          )}
+                          <span>{tab.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -375,12 +619,26 @@ export default function DashboardPage() {
               {/* Job Cards List */}
               <div className={styles.jobCardsList}>
                 {filteredJobs.length === 0 ? (
-                  <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--color-text-secondary)', background: 'var(--color-surface)', borderRadius: '12px', border: '1px solid var(--color-border)' }}>
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    style={{ padding: '3rem', textAlign: 'center', color: 'var(--color-text-secondary)', background: 'var(--color-surface)', borderRadius: '12px', border: '1px solid var(--color-border)' }}
+                  >
                     No work orders found in this category.
-                  </div>
+                  </motion.div>
                 ) : (
-                  filteredJobs.map((job) => (
-                    <div key={job.id} className={styles.jobCard}>
+                  <AnimatePresence initial={false}>
+                  {filteredJobs.map((job, idx) => (
+                    <motion.div
+                      key={job.id}
+                      layout
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6, transition: { duration: 0.15 } }}
+                      transition={{ duration: 0.35, delay: Math.min(idx * 0.03, 0.18), ease: CORBEL_EXPO }}
+                      whileHover={{ y: -2 }}
+                      className={styles.jobCard}
+                    >
                       <div className={styles.jobTopRow}>
                         <div className={styles.unitBox}>
                           <span className={styles.jobId}>{job.id}</span>
@@ -440,8 +698,9 @@ export default function DashboardPage() {
                           </Link>
                         </div>
                       </div>
-                    </div>
-                  ))
+                    </motion.div>
+                  ))}
+                  </AnimatePresence>
                 )}
               </div>
             </div>
@@ -516,9 +775,10 @@ export default function DashboardPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </>
       )}
     </div>
+    </MotionConfig>
   );
 }

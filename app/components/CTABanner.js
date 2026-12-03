@@ -2,14 +2,27 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, PlayCircle } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { ArrowRight, Check, PlayCircle } from 'lucide-react';
 import styles from './CTABanner.module.css';
 
+const EXPO = [0.16, 1, 0.3, 1];
+
 export default function CTABanner() {
+  const reduced = useReducedMotion();
+
   return (
     <section className={styles.section}>
       <div className={styles.container}>
-        <div className={styles.panel}>
+        <motion.div
+          className={styles.panel}
+          initial={reduced ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55, ease: EXPO }}
+        >
+          <div className={styles.ambientGlow} aria-hidden="true" />
+
           <div className={styles.copyCol}>
             <p className={styles.sectionTag}>Start protecting your shop margins</p>
             <h2 className={styles.headline}>Ready to see where your shop is losing money?</h2>
@@ -30,15 +43,19 @@ export default function CTABanner() {
             </div>
 
             <ul className={styles.trustList}>
-              <li>14-day free trial</li>
-              <li>No credit card required</li>
-              <li>No contracts</li>
-              <li>Free 1-on-1 shop data import</li>
+              <li><Check size={13} /> 14-day free trial</li>
+              <li><Check size={13} /> No credit card required</li>
+              <li><Check size={13} /> No contracts</li>
+              <li><Check size={13} /> Free 1-on-1 import</li>
             </ul>
           </div>
 
           <div className={styles.mediaCol}>
-            <div className={styles.imageFrame}>
+            <motion.div
+              className={styles.imageFrame}
+              whileHover={reduced ? undefined : { y: -4 }}
+              transition={{ duration: 0.35, ease: EXPO }}
+            >
               <Image
                 src="/images/truck-bay.jpg"
                 alt="Commercial diesel repair bay operating with Fleet Finance Flow"
@@ -46,9 +63,9 @@ export default function CTABanner() {
                 height={380}
                 className={styles.image}
               />
-            </div>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

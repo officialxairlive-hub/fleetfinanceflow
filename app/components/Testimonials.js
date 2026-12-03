@@ -1,8 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { Pause, Play, Star } from 'lucide-react';
 import styles from './Testimonials.module.css';
+
+const EXPO = [0.16, 1, 0.3, 1];
 
 const ROW_ONE = [
   {
@@ -69,6 +72,11 @@ function MarqueeRow({ items, paused, reverse = false }) {
       >
         {trackItems.map((item, idx) => (
           <figure key={`${item.name}-${idx}`} className={styles.card}>
+            <div className={styles.stars} aria-label="5 out of 5 stars">
+              {[0, 1, 2, 3, 4].map((s) => (
+                <Star key={s} size={13} fill="#F5B841" color="#F5B841" />
+              ))}
+            </div>
             <blockquote className={styles.quote}>&ldquo;{item.quote}&rdquo;</blockquote>
             <figcaption className={styles.author}>
               <strong>{item.name}</strong>
@@ -83,31 +91,36 @@ function MarqueeRow({ items, paused, reverse = false }) {
 
 export default function Testimonials() {
   const [paused, setPaused] = useState(false);
+  const reduced = useReducedMotion();
 
   return (
     <section className={styles.section} id="testimonials">
       <div className={styles.container}>
-        <div className={styles.headerRow}>
-          <div className={styles.headerText}>
-            <p className={styles.sectionTag}>From the shop floor</p>
-            <h2 className={styles.title}>Real shops. Real results.</h2>
-            <p className={styles.subtitle}>
-              Heavy-duty and fleet repair shops use Fleet Finance Flow to run cleaner workflows and
-              protect their margins.
-            </p>
+        <motion.div
+          className={styles.headerRow}
+          initial={reduced ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.5, ease: EXPO }}
+        >
+          <div>
+            <p className={styles.sectionTag}>Shop floor reviews</p>
+            <h2 className={styles.title}>Built with real mechanics and fleet owners</h2>
           </div>
+
           <button
             type="button"
-            className={styles.pauseBtn}
             onClick={() => setPaused((p) => !p)}
+            aria-label={paused ? 'Resume customer reviews marquee' : 'Pause customer reviews marquee'}
+            className={styles.pauseBtn}
           >
-            {paused ? <Play size={14} /> : <Pause size={14} />}
+            {paused ? <Play size={13} /> : <Pause size={13} />}
             <span>{paused ? 'Resume marquee' : 'Pause marquee'}</span>
           </button>
-        </div>
+        </motion.div>
       </div>
 
-      <div className={styles.marqueeStage}>
+      <div className={styles.marqueeStack}>
         <MarqueeRow items={ROW_ONE} paused={paused} />
         <MarqueeRow items={ROW_TWO} paused={paused} reverse />
       </div>
