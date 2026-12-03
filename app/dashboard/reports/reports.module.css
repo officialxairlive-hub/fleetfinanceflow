@@ -56,6 +56,7 @@
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin-bottom: var(--space-6);
   border-bottom: 1px solid var(--color-border);
@@ -63,17 +64,18 @@
 }
 
 .tab {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
   color: var(--color-text-secondary);
   font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+  cursor: var(--fw-wrench-active, pointer);
+  transition: background-color 0.2s ease, color 0.2s ease;
   font-size: var(--text-sm);
 }
 
@@ -85,7 +87,22 @@
 
 .activeTab {
   color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
+}
+
+.activeTabPill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: var(--color-primary);
+  border-radius: 2px 2px 0 0;
+}
+
+@media (forced-colors: active) {
+  .activeTab {
+    border-bottom: 2px solid Highlight;
+  }
 }
 
 .tabContainer {
@@ -163,6 +180,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
   gap: var(--space-6);
+  margin-bottom: var(--space-6);
 }
 
 .chartCard {

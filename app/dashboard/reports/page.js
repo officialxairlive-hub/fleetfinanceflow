@@ -1,14 +1,16 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { MotionConfig, motion } from 'motion/react';
 import {
   BarChart3, TrendingUp, Users, Package, Calendar, Download, DollarSign,
   AlertCircle, Wrench, Clock, Timer, PiggyBank, Building2
 } from 'lucide-react';
 import {
   ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid,
-  Tooltip, Legend, PieChart, Pie, Cell, BarChart
+  Tooltip, Legend, Cell, BarChart
 } from 'recharts';
+import { CorbelCount, CorbelDonut, CorbelGauge, CorbelHeatmap } from '@/components/ui/corbel-widgets';
 import styles from './reports.module.css';
 import { supabase } from '../../lib/supabaseClient';
 
@@ -320,6 +322,41 @@ export default function ReportsPage() {
     };
   }, [parts, workOrders]);
 
+  /* ---------- shop intake heatmap & performance score ---------- */
+  const intakeMatrix = useMemo(() => {
+    const grid = Array.from({ length: 4 }, () => Array(7).fill(0));
+    fWorkOrders.forEach((w) => {
+      const ts = w.created_at || w.updated_at;
+      if (!ts) return;
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return;
+      const dayIdx = (d.getDay() + 6) % 7; // Mon=0 .. Sun=6
+      const h = d.getHours();
+      const rowIdx = h < 8 ? 0 : h < 12 ? 1 : h < 16 ? 2 : 3;
+      grid[rowIdx][dayIdx] += 1;
+    });
+    return grid;
+  }, [fWorkOrders]);
+
+  const shopHealth = useMemo(() => {
+    if (fInvoices.length === 0 && fWorkOrders.length === 0) {
+      return { score: 0, verdict: 'No closed invoices or work orders in this range' };
+    }
+    const marginPts = Math.min(45, (Math.max(0, fin.grossMarginPct) / 65) * 45);
+    const efficiencyPts =
+      savings.timedOrderCount > 0 ? Math.min(35, (Math.max(0, savings.efficiency) / 100) * 35) : 25;
+    const overdueRatio = fin.totalRevenue > 0 ? Math.min(1, ar.overdueAmount / fin.totalRevenue) : 0;
+    const arPts = 20 * (1 - overdueRatio);
+    const score = Math.round(marginPts + efficiencyPts + arPts);
+    const verdict =
+      score >= 80
+        ? `Strong margin (${fin.grossMarginPct.toFixed(1)}%) with disciplined collection`
+        : score >= 60
+        ? `Healthy floor throughput · ${ar.overdueCount} overdue invoices`
+        : `Monitor overdue A/R (${ar.overdueCount}) or unbilled tech time`;
+    return { score, verdict };
+  }, [fInvoices.length, fWorkOrders.length, fin.grossMarginPct, fin.totalRevenue, savings.timedOrderCount, savings.efficiency, ar.overdueAmount, ar.overdueCount]);
+
   /* ---------- export ---------- */
   const exportCsv = () => {
     const header = ['Invoice', 'Customer', 'Issue Date', 'Due Date', 'Status', 'Labour', 'Parts', 'Supplies', 'Tax', 'Total'];
@@ -345,22 +382,22 @@ export default function ReportsPage() {
       <div className={styles.kpiGrid}>
         <div className={styles.kpiCard}>
           <div className={styles.kpiHeader}><span className={styles.kpiTitle}>Invoiced Revenue</span><DollarSign className={styles.kpiIcon} size={20} /></div>
-          <div className={styles.kpiValue}>{money2(fin.totalRevenue)}</div>
+          <div className={styles.kpiValue}><CorbelCount value={fin.totalRevenue} format={money2} /></div>
           <div className={styles.kpiTrend}><span>{fInvoices.length} invoices · {dateRange}</span></div>
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiHeader}><span className={styles.kpiTitle}>Collected</span><DollarSign className={styles.kpiIcon} size={20} /></div>
-          <div className={styles.kpiValue}>{money2(fin.paidRevenue)}</div>
+          <div className={styles.kpiValue}><CorbelCount value={fin.paidRevenue} format={money2} delay={0.05} /></div>
           <div className={styles.kpiTrend}><span>{fin.paidCount} paid invoices</span></div>
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiHeader}><span className={styles.kpiTitle}>Outstanding</span><AlertCircle className={styles.kpiIcon} size={20} /></div>
-          <div className={styles.kpiValue}>{money2(fin.outstanding)}</div>
+          <div className={styles.kpiValue}><CorbelCount value={fin.outstanding} format={money2} delay={0.1} /></div>
           <div className={styles.kpiTrend}><span>{fin.openCount} unpaid</span></div>
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiHeader}><span className={styles.kpiTitle}>Average RO Value</span><BarChart3 className={styles.kpiIcon} size={20} /></div>
-          <div className={styles.kpiValue}>{money(fin.avgRoValue)}</div>
+          <div className={styles.kpiValue}><CorbelCount value={fin.avgRoValue} format={money} delay={0.15} /></div>
           <div className={styles.kpiTrend}><span>per invoice</span></div>
         </div>
       </div>
@@ -368,22 +405,22 @@ export default function ReportsPage() {
       <div className={styles.kpiGrid}>
         <div className={styles.kpiCard}>
           <div className={styles.kpiHeader}><span className={styles.kpiTitle}>Labour Revenue</span><Wrench className={styles.kpiIcon} size={20} /></div>
-          <div className={styles.kpiValue}>{money(fin.labourTotal)}</div>
+          <div className={styles.kpiValue}><CorbelCount value={fin.labourTotal} format={money} /></div>
           <div className={styles.kpiTrend}><span>labour cost not tracked</span></div>
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiHeader}><span className={styles.kpiTitle}>Parts Revenue</span><Package className={styles.kpiIcon} size={20} /></div>
-          <div className={styles.kpiValue}>{money(fin.partsTotal)}</div>
+          <div className={styles.kpiValue}><CorbelCount value={fin.partsTotal} format={money} delay={0.05} /></div>
           <div className={styles.kpiTrend}><div className={styles.marginPill}>{pct(fin.partsMarginPct)} margin</div></div>
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiHeader}><span className={styles.kpiTitle}>Gross Profit</span><TrendingUp className={styles.kpiIcon} size={20} /></div>
-          <div className={styles.kpiValue}>{money(fin.grossProfit)}</div>
+          <div className={styles.kpiValue}><CorbelCount value={fin.grossProfit} format={money} delay={0.1} /></div>
           <div className={styles.kpiTrend}><div className={styles.marginPill}>{pct(fin.grossMarginPct)} margin</div></div>
         </div>
         <div className={styles.kpiCard}>
           <div className={styles.kpiHeader}><span className={styles.kpiTitle}>Parts Cost of Sale</span><Package className={styles.kpiIcon} size={20} /></div>
-          <div className={styles.kpiValue}>{money(fin.partsCost)}</div>
+          <div className={styles.kpiValue}><CorbelCount value={fin.partsCost} format={money} delay={0.15} /></div>
           <div className={styles.kpiTrend}><span>{money(fin.partsGross)} parts gross</span></div>
         </div>
       </div>
@@ -416,24 +453,14 @@ export default function ReportsPage() {
       <div className={styles.chartsGrid}>
         <div className={styles.chartCard}>
           <h3>Gross Profit Composition</h3>
-          <div style={{ width: '100%', height: 240 }}>
-            <ResponsiveContainer>
-              <PieChart>
-                <Pie
-                  data={[
-                    { name: 'Labour', value: Math.round(fin.labourGross) },
-                    { name: 'Parts', value: Math.round(fin.partsGross) },
-                    { name: 'Shop supplies', value: Math.round(fin.suppliesTotal) }
-                  ]}
-                  dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={2}
-                >
-                  {['#2563FF', '#10b981', '#8b5cf6'].map((c, i) => <Cell key={i} fill={c} />)}
-                </Pie>
-                <Tooltip contentStyle={tooltipStyle} formatter={(v) => money2(v)} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+          <CorbelDonut
+            slices={[
+              { label: 'Labour', value: Math.max(0, Math.round(fin.labourGross)), color: '#1D4ED8' },
+              { label: 'Parts', value: Math.max(0, Math.round(fin.partsGross)), color: '#10b981' },
+              { label: 'Shop supplies', value: Math.max(0, Math.round(fin.suppliesTotal)), color: '#8b5cf6' }
+            ]}
+            formatValue={money}
+          />
         </div>
 
         <div className={styles.chartCard}>
@@ -455,6 +482,22 @@ export default function ReportsPage() {
               </ResponsiveContainer>
             </div>
           )}
+        </div>
+      </div>
+
+      <div className={styles.chartsGrid}>
+        <div className={styles.chartCard}>
+          <h3>Shop Performance Score</h3>
+          <CorbelGauge
+            score={shopHealth.score}
+            subtitle="margin · billing · A/R"
+            verdict={shopHealth.verdict}
+          />
+        </div>
+
+        <div className={styles.chartCard}>
+          <h3>Work Orders Opened by Shift &amp; Day</h3>
+          <CorbelHeatmap matrix={intakeMatrix} unitLabel="repair orders" />
         </div>
       </div>
     </div>
@@ -851,65 +894,75 @@ export default function ReportsPage() {
     </div>
   );
 
+  const TABS = [
+    { key: 'financial', label: 'Financial', Icon: DollarSign },
+    { key: 'savings', label: 'Money Saved', Icon: PiggyBank },
+    { key: 'receivables', label: 'Receivables', Icon: Clock },
+    { key: 'customers', label: 'Customers', Icon: Building2 },
+    { key: 'technician', label: 'Technicians', Icon: Users },
+    { key: 'inventory', label: 'Inventory', Icon: Package }
+  ];
+
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Reports &amp; Analytics</h1>
-          <p className={styles.subtitle}>Computed live from your invoices, work orders and parts — no estimates</p>
-        </div>
-        <div className={styles.headerActions}>
-          <div className={styles.dateSelector}>
-            <Calendar size={18} />
-            <select value={dateRange} onChange={(e) => setDateRange(e.target.value)} className={styles.select}>
-              <option>All Time</option>
-              <option>Today</option>
-              <option>This Week</option>
-              <option>This Month</option>
-              <option>Last 90 Days</option>
-            </select>
+    <MotionConfig reducedMotion="user">
+      <div className={styles.container}>
+        <div className={styles.header}>
+          <div>
+            <h1 className={styles.title}>Reports &amp; Analytics</h1>
+            <p className={styles.subtitle}>Computed live from your invoices, work orders and parts — no estimates</p>
           </div>
-          <button className="btn btn-outline" onClick={exportCsv}>
-            <Download size={18} /> Export CSV
-          </button>
+          <div className={styles.headerActions}>
+            <div className={styles.dateSelector}>
+              <Calendar size={18} />
+              <select value={dateRange} onChange={(e) => setDateRange(e.target.value)} className={styles.select}>
+                <option>All Time</option>
+                <option>Today</option>
+                <option>This Week</option>
+                <option>This Month</option>
+                <option>Last 90 Days</option>
+              </select>
+            </div>
+            <button className="btn btn-outline" onClick={exportCsv}>
+              <Download size={18} /> Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.tabs}>
+          {TABS.map(({ key, label, Icon }) => (
+            <button
+              key={key}
+              type="button"
+              className={`${styles.tab} ${activeTab === key ? styles.activeTab : ''}`}
+              onClick={() => setActiveTab(key)}
+            >
+              <Icon size={18} /> {label}
+              {activeTab === key && (
+                <motion.span
+                  layoutId="reports-active-tab"
+                  className={styles.activeTabPill}
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                />
+              )}
+            </button>
+          ))}
+        </div>
+
+        <div className={styles.tabContainer}>
+          {isLoading ? (
+            <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--color-text-secondary)' }}>Loading reports from Supabase...</div>
+          ) : (
+            <>
+              {activeTab === 'financial' && renderFinancialTab()}
+              {activeTab === 'savings' && renderSavingsTab()}
+              {activeTab === 'receivables' && renderReceivablesTab()}
+              {activeTab === 'customers' && renderCustomersTab()}
+              {activeTab === 'technician' && renderTechnicianTab()}
+              {activeTab === 'inventory' && renderInventoryTab()}
+            </>
+          )}
         </div>
       </div>
-
-      <div className={styles.tabs}>
-        <button className={`${styles.tab} ${activeTab === 'financial' ? styles.activeTab : ''}`} onClick={() => setActiveTab('financial')}>
-          <DollarSign size={18} /> Financial
-        </button>
-        <button className={`${styles.tab} ${activeTab === 'savings' ? styles.activeTab : ''}`} onClick={() => setActiveTab('savings')}>
-          <PiggyBank size={18} /> Money Saved
-        </button>
-        <button className={`${styles.tab} ${activeTab === 'receivables' ? styles.activeTab : ''}`} onClick={() => setActiveTab('receivables')}>
-          <Clock size={18} /> Receivables
-        </button>
-        <button className={`${styles.tab} ${activeTab === 'customers' ? styles.activeTab : ''}`} onClick={() => setActiveTab('customers')}>
-          <Building2 size={18} /> Customers
-        </button>
-        <button className={`${styles.tab} ${activeTab === 'technician' ? styles.activeTab : ''}`} onClick={() => setActiveTab('technician')}>
-          <Users size={18} /> Technicians
-        </button>
-        <button className={`${styles.tab} ${activeTab === 'inventory' ? styles.activeTab : ''}`} onClick={() => setActiveTab('inventory')}>
-          <Package size={18} /> Inventory
-        </button>
-      </div>
-
-      <div className={styles.tabContainer}>
-        {isLoading ? (
-          <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--color-text-secondary)' }}>Loading reports from Supabase...</div>
-        ) : (
-          <>
-            {activeTab === 'financial' && renderFinancialTab()}
-            {activeTab === 'savings' && renderSavingsTab()}
-            {activeTab === 'receivables' && renderReceivablesTab()}
-            {activeTab === 'customers' && renderCustomersTab()}
-            {activeTab === 'technician' && renderTechnicianTab()}
-            {activeTab === 'inventory' && renderInventoryTab()}
-          </>
-        )}
-      </div>
-    </div>
+    </MotionConfig>
   );
 }

@@ -12,6 +12,7 @@ import {
   useReducedMotion
 } from 'motion/react';
 import { supabase } from '../lib/supabaseClient';
+import { CorbelGauge } from '@/components/ui/corbel-widgets';
 import {
   Wrench,
   Clock,
@@ -377,11 +378,6 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className={styles.welcomeActions}>
-          <Link href="/dashboard/analytics" className={styles.analyticsPill}>
-            <Sparkles size={13} color="#1D4ED8" />
-            <span>Analytics Studio</span>
-            <ArrowUpRight size={13} />
-          </Link>
           <div className={styles.syncStatus}>
             <span className={styles.liveDotPulse} aria-hidden="true" />
             <span>Synced</span>
@@ -705,8 +701,28 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Right Column: Technician Floor Feed & Real-Time Profit Stream */}
+            {/* Right Column: Corbel Shop Score Gauge, Technician Clocks & Live Activity */}
             <div className={styles.rightFeedCol}>
+              <div className={styles.feedCard}>
+                <div className={styles.feedHeader}>
+                  <h3 className={styles.feedTitle}>Shop Performance Score</h3>
+                  <Link href="/dashboard/reports" className={styles.feedSubtitle} style={{ color: 'var(--color-primary)', textDecoration: 'none' }}>
+                    Reports ↗
+                  </Link>
+                </div>
+                <CorbelGauge
+                  score={avgMargin != null ? Math.min(100, Math.round(avgMargin * 0.8 + (openJobs.length > 0 ? Math.max(0, 20 - waitingPartsJobs.length * 4) : 15))) : 78}
+                  subtitle="of 100 points"
+                  verdict={
+                    avgMargin != null
+                      ? avgMargin >= 60
+                        ? `Gross margin at ${Math.round(avgMargin)}% · ${waitingPartsJobs.length} waiting parts`
+                        : `Margin at ${Math.round(avgMargin)}% · below 60% shop target`
+                      : `${openJobs.length} open repair orders on floor`
+                  }
+                />
+              </div>
+
               {/* Tech Time Clock Feed */}
               <div className={styles.feedCard}>
                 <div className={styles.feedHeader}>
